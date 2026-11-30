@@ -23,4 +23,4 @@ jobs:
 
     steps:
       - name: Checkout and install gh-aw extension
-        uses: carlkidcrypto/shared-workflows/actions/setup-copilot-gh-aw@d7199e90be24b7d4c69cf7b846a7134fe4f782e7
+        uses: carlkidcrypto/shared-workflows/actions/setup-copilot-gh-aw@dd527027d62a8d89855427dab983e34eca4bfcb2
