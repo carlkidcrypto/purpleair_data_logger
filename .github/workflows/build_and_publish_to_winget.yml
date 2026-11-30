@@ -27,7 +27,7 @@ jobs:
   publish:
     permissions:
       contents: read
-    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_winget_publish.yml@f1f9056d69addcc7b59be128e417a9e7338cbdab
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_winget_publish.yml@d7199e90be24b7d4c69cf7b846a7134fe4f782e7
     with:
       package-identifier: 'carlkidcrypto.PurpleAirDataLogger'
       installer-filename: 'PurpleAirDataLogger-Windows-x64-Setup.exe'
