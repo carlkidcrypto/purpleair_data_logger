@@ -24,7 +24,7 @@ jobs:
 
       - name: Check for changes in source code
         id: changed-files
-        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@f1f9056d69addcc7b59be128e417a9e7338cbdab
+        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@dd527027d62a8d89855427dab983e34eca4bfcb2
         with:
           files: |
             codecov.yml
@@ -105,7 +105,7 @@ jobs:
 
       - name: Upload coverage reports to Codecov
         if: always()
-        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@f1f9056d69addcc7b59be128e417a9e7338cbdab
+        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@dd527027d62a8d89855427dab983e34eca4bfcb2
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           files: tests/${{matrix.os}}_${{matrix.python-version}}_coverage.xml,tests/coverage.xml

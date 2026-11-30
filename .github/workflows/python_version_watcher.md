@@ -38,9 +38,9 @@ tools:
 
 model: sonnet
 imports:
-  - carlkidcrypto/shared-workflows/shared/safe-outputs-pr.md@f1f9056d69addcc7b59be128e417a9e7338cbdab
-  - carlkidcrypto/shared-workflows/shared/python-version-watcher-core.md@f1f9056d69addcc7b59be128e417a9e7338cbdab
-  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@f1f9056d69addcc7b59be128e417a9e7338cbdab
+  - carlkidcrypto/shared-workflows/shared/safe-outputs-pr.md@dd527027d62a8d89855427dab983e34eca4bfcb2
+  - carlkidcrypto/shared-workflows/shared/python-version-watcher-core.md@dd527027d62a8d89855427dab983e34eca4bfcb2
+  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@dd527027d62a8d89855427dab983e34eca4bfcb2
 ---
 
 ## Python Version Watcher and Auto-Sync
