@@ -30,7 +30,7 @@ jobs:
       contents: read
       pages: write
       id-token: write
-    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_sphinx_build.yml@dd527027d62a8d89855427dab983e34eca4bfcb2
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_sphinx_build.yml@ccb67b7545acba86b6c7ac86d79bac3cd507b384
     with:
       python-version: '3.14'
       docs-dir: sphinx_docs_build
@@ -117,7 +117,7 @@ jobs:
           cp -r "/tmp/html_${VERSION}" "docs/${NORM_VERSION}"
 
       - name: Update landing page version list and prune superseded prereleases
-        uses: carlkidcrypto/shared-workflows/actions/update-versioned-docs@dd527027d62a8d89855427dab983e34eca4bfcb2
+        uses: carlkidcrypto/shared-workflows/actions/update-versioned-docs@ccb67b7545acba86b6c7ac86d79bac3cd507b384
         with:
           docs-dir: docs
           landing-index: sphinx_docs_build/landing/source/index.rst
