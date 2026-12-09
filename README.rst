@@ -611,3 +611,9 @@ Out of the parameters in the file below all are custom settings and are required
 ``poll_interval_seconds`` - The poll interval to get information from local sensors on the network.
 
 See this `file <./sample_json_config_files/sample_local_sensor_request_json_file.json>`__ for an example.
+
+Code Signing
+------------
+
+Free code signing on Windows is provided by `SignPath.io <https://signpath.io/>`_, certificate by `SignPath Foundation <https://signpath.org/>`_. See `CODE_SIGNING.md <CODE_SIGNING.md>`_ for our full code signing policy.
+
