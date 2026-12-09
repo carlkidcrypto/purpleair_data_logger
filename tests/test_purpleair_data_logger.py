@@ -230,11 +230,14 @@ class PurpleAirDataLoggerTest(unittest.TestCase):
             "fields": None,
         }
 
-        with patch(
-            "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_single_sensor_data"
-        ) as mock_logic, patch(
-            "purpleair_data_logger.PurpleAirDataLogger.sleep",
-            side_effect=StopIteration,
+        with (
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_single_sensor_data"
+            ) as mock_logic,
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.sleep",
+                side_effect=StopIteration,
+            ),
         ):
             with self.assertRaises(StopIteration):
                 padl._run_loop_for_storing_single_sensor_data(config)
@@ -249,11 +252,14 @@ class PurpleAirDataLoggerTest(unittest.TestCase):
         padl = self._make_padl_with_mock()
         config = {"poll_interval_seconds": 65, "fields": "name"}
 
-        with patch(
-            "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_multiple_sensors_data"
-        ) as mock_logic, patch(
-            "purpleair_data_logger.PurpleAirDataLogger.sleep",
-            side_effect=StopIteration,
+        with (
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_multiple_sensors_data"
+            ) as mock_logic,
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.sleep",
+                side_effect=StopIteration,
+            ),
         ):
             with self.assertRaises(StopIteration):
                 padl._run_loop_for_storing_multiple_sensors_data(config)
@@ -272,12 +278,15 @@ class PurpleAirDataLoggerTest(unittest.TestCase):
             "sensor_group_name": "test",
         }
 
-        with patch(
-            "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_group_sensors_data",
-            return_value=42,
-        ) as mock_logic, patch(
-            "purpleair_data_logger.PurpleAirDataLogger.sleep",
-            side_effect=StopIteration,
+        with (
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_group_sensors_data",
+                return_value=42,
+            ) as mock_logic,
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.sleep",
+                side_effect=StopIteration,
+            ),
         ):
             with self.assertRaises(StopIteration):
                 padl._run_loop_for_storing_group_sensors_data(config)
@@ -292,11 +301,14 @@ class PurpleAirDataLoggerTest(unittest.TestCase):
         padl = self._make_padl_with_mock()
         config = {"sensor_ip_list": ["192.168.1.1"], "poll_interval_seconds": 65}
 
-        with patch(
-            "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_local_sensors_data"
-        ) as mock_logic, patch(
-            "purpleair_data_logger.PurpleAirDataLogger.sleep",
-            side_effect=StopIteration,
+        with (
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.logic_for_storing_local_sensors_data"
+            ) as mock_logic,
+            patch(
+                "purpleair_data_logger.PurpleAirDataLogger.sleep",
+                side_effect=StopIteration,
+            ),
         ):
             with self.assertRaises(StopIteration):
                 padl._run_loop_for_storing_local_sensors_data(config)
