@@ -611,3 +611,36 @@ Out of the parameters in the file below all are custom settings and are required
 ``poll_interval_seconds`` - The poll interval to get information from local sensors on the network.
 
 See this `file <./sample_json_config_files/sample_local_sensor_request_json_file.json>`__ for an example.
+
+Windows 11 Installation & Release Verification
+----------------------------------------------
+
+Windows 11 **Smart App Control** or **SmartScreen** may block unsigned ``.exe`` installers downloaded from GitHub Releases. If you encounter ``An Application Control policy has blocked this file``, install the prebuilt Windows wheel directly via Python (no compilers or external C++ libraries required):
+
+.. code-block:: powershell
+
+   py -3.13 -m venv "$env:USERPROFILE\.purpleair-data-logger-venv"
+   & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\python.exe" -m pip install --upgrade pip
+   & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\python.exe" -m pip install purpleair_data_logger
+
+   # Launch the Desktop GUI (Tkinter) or Web Studio
+   New-Item -ItemType Directory -Force -Path "$env:APPDATA\PurpleAirDataLogger" | Out-Null
+   Set-Location "$env:APPDATA\PurpleAirDataLogger"
+   & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\purpleair-data-logger-gui.exe" --frontend tk
+
+Verifying Downloaded Release Artifacts
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Every GitHub Release publishes ``SHA256SUMS.txt``, GitHub SLSA Build Provenance Attestations, and (when configured) a detached GPG signature ``SHA256SUMS.txt.asc``:
+
+.. code-block:: powershell
+
+   # 1. Verify SHA-256 checksum on Windows PowerShell
+   Get-FileHash .\PurpleAirDataLogger-Windows-x64-Setup.exe -Algorithm SHA256
+
+   # 2. Verify GitHub Build Provenance Attestation (requires GitHub CLI `gh`)
+   gh attestation verify .\PurpleAirDataLogger-Windows-x64-Setup.exe --owner carlkidcrypto
+
+   # 3. Verify GPG signature (when SHA256SUMS.txt.asc is present)
+   gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
+
