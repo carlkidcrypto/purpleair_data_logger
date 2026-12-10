@@ -147,3 +147,43 @@ def test_inno_setup_script_structure() -> None:
     assert "purpleair-data-logger.exe" in content
     assert "desktopicon" in content
     assert "envPath" in content
+
+
+def test_format_msix_version() -> None:
+    from tools.package_desktop_app import format_msix_version
+
+    assert format_msix_version("2026.11.27") == "2026.11.27.0"
+    assert format_msix_version("2026.11.28b0") == "2026.11.28.0"
+    assert format_msix_version("2026.12") == "2026.12.0.0"
+    assert format_msix_version("99999.1.2a1") == "65535.1.2.0"
+
+
+def test_appx_manifest_and_build_msix_package(tmp_path: Path, monkeypatch) -> None:
+    from tools import package_desktop_app
+
+    manifest = REPO_ROOT / "tools" / "AppxManifest.xml"
+    assert manifest.is_file(), "Missing tools/AppxManifest.xml"
+    manifest_text = manifest.read_text(encoding="utf-8")
+    assert "PurpleAirDataLogger.exe" in manifest_text
+    assert "purpleair-data-logger.exe" in manifest_text
+    assert "runFullTrust" in manifest_text
+
+    exe_src = tmp_path / "PurpleAirDataLogger.exe"
+    exe_src.write_bytes(b"MZ-fake-exe")
+
+    def fake_run(cmd, check=True):
+        out_path = Path(cmd[cmd.index("/p") + 1])
+        out_path.write_bytes(b"PK-fake-msix")
+
+    monkeypatch.setattr(package_desktop_app, "find_makeappx", lambda: "makeappx.exe")
+    monkeypatch.setattr(package_desktop_app.subprocess, "run", fake_run)
+
+    msix_path = package_desktop_app.build_msix_package(
+        dist_dir=tmp_path,
+        exe_src=exe_src,
+        version="2026.11.28b0",
+        arch="x64",
+    )
+    assert msix_path is not None
+    assert msix_path.name == "PurpleAirDataLogger-Windows-x64.msix"
+    assert msix_path.is_file()
