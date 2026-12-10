@@ -49,7 +49,7 @@ def test_desktop_entry_dispatch_cli_subcommands(
     captured_ver = capfd.readouterr()
     assert ret_version == 0
     assert "purpleair_data_logger" in captured_ver.out
-    assert "2026.11" in captured_ver.out
+    assert "2026.12" in captured_ver.out
 
     ret_cli_ver = entry_desktop_main(["cli", "version"])
     _flush_libc()
