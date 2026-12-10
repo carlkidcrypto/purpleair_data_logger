@@ -20,7 +20,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Release tag to attach desktop assets to (e.g. v2026.11.28b0)"
+        description: "Release tag to attach desktop assets to (e.g. v2026.12.10b0)"
         required: false
         default: ""
 
@@ -77,11 +77,11 @@ jobs:
       - name: Checkout purpleair_data_logger
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-      - name: Checkout purpleair_api C++17 base layer (v2026.11.26)
+      - name: Checkout purpleair_api C++17 base layer (v2026.12.10b0)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: carlkidcrypto/purpleair_api
-          ref: v2026.11.26
+          ref: v2026.12.10b0
           path: third_party/purpleair_api
 
       - name: Set up Python 3.13
@@ -108,17 +108,25 @@ jobs:
         uses: carlkidcrypto/os-specific-runner@3a371b8dc557cb76fed81a03f12b58512a4d4455 # v2026.11.30-beta.0
         with:
           linux: |
-            python -m pip install --upgrade pip setuptools wheel pyinstaller "purpleair_api>=2026.11.26"
+            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install --pre "purpleair_api>=2026.12.10b0" || python -m pip install ./third_party/purpleair_api/python)
             python setup.py build_ext --inplace
             python tools/package_desktop_app.py --platform linux
           macos: |
-            python -m pip install --upgrade pip setuptools wheel pyinstaller "purpleair_api>=2026.11.26"
+            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install --pre "purpleair_api>=2026.12.10b0" || python -m pip install ./third_party/purpleair_api/python)
             python setup.py build_ext --inplace
             python tools/package_desktop_app.py --platform macos
           windows: |
             $ErrorActionPreference = 'Stop'
-            python -m pip install --upgrade pip setuptools wheel pyinstaller "purpleair_api>=2026.11.26"
+            python -m pip install --upgrade pip setuptools wheel pyinstaller
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $ErrorActionPreference = 'Continue'
+            python -m pip install --pre "purpleair_api>=2026.12.10b0"
+            if ($LASTEXITCODE -ne 0) {
+              $ErrorActionPreference = 'Stop'
+              python -m pip install ./third_party/purpleair_api/python
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            $ErrorActionPreference = 'Stop'
             python setup.py build_ext --inplace
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             python tools/package_desktop_app.py --platform windows

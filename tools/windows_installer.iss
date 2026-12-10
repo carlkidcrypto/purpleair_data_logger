@@ -2,7 +2,7 @@
 ; Cross-platform PurpleAir Air-Quality Telemetry Engine
 
 #ifndef AppVersion
-#define AppVersion "2026.11.28b0"
+#define AppVersion "2026.12.10b0"
 #endif
 
 #ifndef SourceExe

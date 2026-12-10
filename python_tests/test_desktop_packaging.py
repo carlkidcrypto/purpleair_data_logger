@@ -49,7 +49,7 @@ def test_desktop_entry_dispatch_cli_subcommands(
     captured_ver = capfd.readouterr()
     assert ret_version == 0
     assert "purpleair_data_logger" in captured_ver.out
-    assert "2026.11" in captured_ver.out
+    assert "2026.12" in captured_ver.out
 
     ret_cli_ver = entry_desktop_main(["cli", "version"])
     _flush_libc()
@@ -153,7 +153,7 @@ def test_format_msix_version() -> None:
     from tools.package_desktop_app import format_msix_version
 
     assert format_msix_version("2026.11.27") == "2026.11.27.0"
-    assert format_msix_version("2026.11.28b0") == "2026.11.28.0"
+    assert format_msix_version("2026.12.10b0") == "2026.12.10.0"
     assert format_msix_version("2026.12") == "2026.12.0.0"
     assert format_msix_version("99999.1.2a1") == "65535.1.2.0"
 
@@ -181,7 +181,7 @@ def test_appx_manifest_and_build_msix_package(tmp_path: Path, monkeypatch) -> No
     msix_path = package_desktop_app.build_msix_package(
         dist_dir=tmp_path,
         exe_src=exe_src,
-        version="2026.11.28b0",
+        version="2026.12.10b0",
         arch="x64",
     )
     assert msix_path is not None
