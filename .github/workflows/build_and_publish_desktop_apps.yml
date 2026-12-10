@@ -130,6 +130,7 @@ jobs:
           name: desktop-dist-${{ matrix.os }}
           path: |
             dist/*.exe
+            dist/*.msix
             dist/*.dmg
             dist/*.zip
             dist/*.deb
@@ -225,6 +226,7 @@ jobs:
           shopt -s nullglob
           ASSETS=(
             all-desktop-dist/*.exe
+            all-desktop-dist/*.msix
             all-desktop-dist/*.dmg
             all-desktop-dist/*.deb
             all-desktop-dist/*.rpm

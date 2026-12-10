@@ -20,6 +20,7 @@ import argparse
 import io
 import os
 import platform
+import re
 import plistlib
 import shutil
 import subprocess
@@ -343,7 +344,108 @@ def package_windows_artifacts(
             if setup_exe.is_file():
                 results.append(setup_exe)
 
+        msix_pkg = build_msix_package(dist_dir, exe_src, version, arch)
+        if msix_pkg:
+            results.append(msix_pkg)
+
     return results
+
+
+def format_msix_version(version: str) -> str:
+    """Convert a CalSemVer/PEP 440 version string into a 4-part MSIX numeric version (A.B.C.0).
+
+    Microsoft Store requires strictly 4 numeric components with the 4th component set to 0
+    for Store-managed submissions, and each component <= 65535.
+    """
+    cleaned = re.split(r"(?:a|b|rc|dev|post|\+|-)", version.strip(), maxsplit=1)[0]
+    parts = [p for p in cleaned.split(".") if p.isdigit()]
+    nums = [min(int(p), 65535) for p in parts[:3]]
+    while len(nums) < 3:
+        nums.append(0)
+    return f"{nums[0]}.{nums[1]}.{nums[2]}.0"
+
+
+def find_makeappx() -> str | None:
+    """Locate the Windows SDK MakeAppx.exe tool on Windows."""
+    which_makeappx = shutil.which("makeappx")
+    if which_makeappx:
+        return which_makeappx
+
+    kits_root = Path(r"C:\Program Files (x86)\Windows Kits\10\bin")
+    if kits_root.is_dir():
+        candidates = sorted(kits_root.glob("*/x64/makeappx.exe"), reverse=True)
+        for cand in candidates:
+            if cand.is_file():
+                return str(cand)
+    return None
+
+
+def build_msix_package(
+    dist_dir: Path,
+    exe_src: Path,
+    version: str,
+    arch: str,
+) -> Path | None:
+    """Build a Windows Store-ready .msix package using Windows SDK MakeAppx.exe."""
+    makeappx = find_makeappx()
+    manifest_template = REPO_ROOT / "tools" / "AppxManifest.xml"
+    if not makeappx or not manifest_template.is_file():
+        print(
+            "Notice: Windows SDK MakeAppx.exe or tools/AppxManifest.xml not found; "
+            "skipping .msix generation."
+        )
+        return None
+
+    msix_arch = {"x64": "x64", "amd64": "x64", "arm64": "arm64", "x86": "x86"}.get(
+        arch.lower(), "x64"
+    )
+    identity_name = (
+        os.environ.get("MSIX_IDENTITY_NAME", "").strip()
+        or "carlkidcrypto.PurpleAirDataLogger"
+    )
+    publisher = os.environ.get("MSIX_PUBLISHER", "").strip() or "CN=carlkidcrypto"
+    publisher_display_name = (
+        os.environ.get("MSIX_PUBLISHER_DISPLAY_NAME", "").strip() or "carlkidcrypto"
+    )
+    msix_version = format_msix_version(version)
+
+    staging_dir = dist_dir / f"msix_staging_{msix_arch}"
+    if staging_dir.exists():
+        shutil.rmtree(staging_dir)
+    assets_dir = staging_dir / "Assets"
+    assets_dir.mkdir(parents=True, exist_ok=True)
+
+    shutil.copy2(exe_src, staging_dir / "PurpleAirDataLogger.exe")
+
+    manifest_xml = manifest_template.read_text(encoding="utf-8").format(
+        identity_name=identity_name,
+        publisher=publisher,
+        publisher_display_name=publisher_display_name,
+        version=msix_version,
+        arch=msix_arch,
+    )
+    (staging_dir / "AppxManifest.xml").write_text(manifest_xml, encoding="utf-8")
+
+    png_src = REPO_ROOT / "purpleair_data_logger" / "gui" / "static" / "app_icon.png"
+    if png_src.is_file():
+        for asset_name in (
+            "StoreLogo.png",
+            "Square44x44Logo.png",
+            "Square150x150Logo.png",
+        ):
+            shutil.copy2(png_src, assets_dir / asset_name)
+
+    msix_out = dist_dir / f"PurpleAirDataLogger-Windows-{arch}.msix"
+    if msix_out.is_file():
+        msix_out.unlink()
+
+    print(f"Creating Windows MSIX package with {makeappx}: {msix_out} ...")
+    subprocess.run(
+        [makeappx, "pack", "/d", str(staging_dir), "/p", str(msix_out), "/o"],
+        check=True,
+    )
+    shutil.rmtree(staging_dir, ignore_errors=True)
+    return msix_out if msix_out.is_file() else None
 
 
 def build_deb_package(

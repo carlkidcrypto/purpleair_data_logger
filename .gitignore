@@ -29,3 +29,6 @@ third_party/
 # Dynamically extracted gh-aw inline skills
 /.github/skills/*
 !/.github/skills/agentic-workflows/
+
+# Track Windows Store MSIX manifest
+!tools/AppxManifest.xml
