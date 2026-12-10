@@ -117,8 +117,16 @@ jobs:
             python tools/package_desktop_app.py --platform macos
           windows: |
             $ErrorActionPreference = 'Stop'
-            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install --pre "purpleair_api>=2026.12.10b0" || python -m pip install ./third_party/purpleair_api/python)
+            python -m pip install --upgrade pip setuptools wheel pyinstaller
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            $ErrorActionPreference = 'Continue'
+            python -m pip install --pre "purpleair_api>=2026.12.10b0"
+            if ($LASTEXITCODE -ne 0) {
+              $ErrorActionPreference = 'Stop'
+              python -m pip install ./third_party/purpleair_api/python
+              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+            }
+            $ErrorActionPreference = 'Stop'
             python setup.py build_ext --inplace
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             python tools/package_desktop_app.py --platform windows
