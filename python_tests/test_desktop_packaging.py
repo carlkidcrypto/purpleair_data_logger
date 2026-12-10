@@ -153,7 +153,7 @@ def test_format_msix_version() -> None:
     from tools.package_desktop_app import format_msix_version
 
     assert format_msix_version("2026.11.27") == "2026.11.27.0"
-    assert format_msix_version("2026.12.10b0") == "2026.11.28.0"
+    assert format_msix_version("2026.12.10b0") == "2026.12.10.0"
     assert format_msix_version("2026.12") == "2026.12.0.0"
     assert format_msix_version("99999.1.2a1") == "65535.1.2.0"
 
