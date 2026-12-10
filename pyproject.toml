@@ -34,7 +34,7 @@ classifiers = [
     "Topic :: System :: Monitoring",
 ]
 dependencies = [
-    "purpleair_api>=2026.11.26",
+    "purpleair_api>=2026.12.10b0",
     "pg8000>=1.31.6",
     "requests>=2.34.2",
     "prometheus_client>=0.20.0",
