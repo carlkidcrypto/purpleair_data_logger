@@ -629,7 +629,7 @@ Windows 11 **Smart App Control** or **SmartScreen** may block unsigned ``.exe`` 
    & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\purpleair-data-logger-gui.exe" --frontend tk
 
 Verifying Downloaded Release Artifacts
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 Every GitHub Release publishes ``SHA256SUMS.txt``, GitHub SLSA Build Provenance Attestations, and (when configured) a detached GPG signature ``SHA256SUMS.txt.asc``:
 
