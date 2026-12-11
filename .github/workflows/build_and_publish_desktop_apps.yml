@@ -197,7 +197,7 @@ jobs:
           fi
 
       - name: Attest build provenance for desktop artifacts
-        uses: actions/attest-build-provenance@v2
+        uses: actions/attest-build-provenance@v4
         with:
           subject-path: |
             all-desktop-dist/*.exe
