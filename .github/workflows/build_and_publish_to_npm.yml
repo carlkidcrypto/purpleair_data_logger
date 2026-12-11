@@ -19,7 +19,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_npm_publish.yml@1ab790be0b61cd80594f1f9a4c8210536c42ba09
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_npm_publish.yml@f63a49428469a5caa7f5bdeb4b178fe6bb98ab0f
     with:
       working-directory: 'bindings/javascript'
       node-version: '24'
