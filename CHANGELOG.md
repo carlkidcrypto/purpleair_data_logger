@@ -1,7 +1,52 @@
-Last Updated: 2026-11-28 05:19:44 UTC
+Last Updated: 2026-12-11 07:46:11 UTC
 
 # Changelog
 
+<a name="v2026.12.10b0"></a>
+## [v2026.12.10b0](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.11.28b0...v2026.12.10b0) (2026-12-10)
+
+### Changes
+
+#### Bug Fixes
+
+- fix(docs): fix README.rst heading underline level for PyPI/twine check ([#634](https://github.com/carlkidcrypto/purpleair_data_logger/issues/634))
+
+#### Build System
+
+- build(deps): Bump black ([#637](https://github.com/carlkidcrypto/purpleair_data_logger/issues/637))
+- build(deps): Bump actions/attest-build-provenance from 2 to 4 ([#636](https://github.com/carlkidcrypto/purpleair_data_logger/issues/636))
+- build(deps): Bump coverage in /tests in the python-dependencies group ([#618](https://github.com/carlkidcrypto/purpleair_data_logger/issues/618))
+- build(deps): Bump coverage ([#617](https://github.com/carlkidcrypto/purpleair_data_logger/issues/617))
+
+#### Continuous Integration
+
+- ci(release): add SHA256SUMS, SLSA build provenance attestations, and optional GPG signing ([#625](https://github.com/carlkidcrypto/purpleair_data_logger/issues/625))
+
+#### Documentation Updates
+
+- docs(readme): group distribution versions, downloads, and status badges ([#608](https://github.com/carlkidcrypto/purpleair_data_logger/issues/608))
+- docs: add versioned documentation for v2026.11.28b0 ([#605](https://github.com/carlkidcrypto/purpleair_data_logger/issues/605))
+
+#### Features
+
+- feat(packaging): add Windows Store MSIX packaging alongside existing desktop artifacts ([#626](https://github.com/carlkidcrypto/purpleair_data_logger/issues/626))
+
+#### Maintenance
+
+- chore(ci): bump carlkidcrypto/shared-workflows to f63a49428469 ([#635](https://github.com/carlkidcrypto/purpleair_data_logger/issues/635))
+- chore(release): bump version to 2026.12.10b0 ([#633](https://github.com/carlkidcrypto/purpleair_data_logger/issues/633))
+- chore(ci): bump carlkidcrypto/shared-workflows to 1ab790be0b61 ([#629](https://github.com/carlkidcrypto/purpleair_data_logger/issues/629))
+- chore(python): sync Python 3.15 support and fix python_version_watcher PR creation ([#621](https://github.com/carlkidcrypto/purpleair_data_logger/issues/621))
+- chore(aw): run gh aw upgrade and recompile lock files ([#614](https://github.com/carlkidcrypto/purpleair_data_logger/issues/614))
+- chore(ci): bump carlkidcrypto/shared-workflows pin to ccb67b7 ([#612](https://github.com/carlkidcrypto/purpleair_data_logger/issues/612))
+- chore(ci): bump carlkidcrypto/os-specific-runner to v2026.11.30-beta.0 ([#611](https://github.com/carlkidcrypto/purpleair_data_logger/issues/611))
+- chore(ci): bump carlkidcrypto/shared-workflows pin to dd52702 ([#610](https://github.com/carlkidcrypto/purpleair_data_logger/issues/610))
+
+#### Updates
+
+- [changelog] Update CHANGELOG.md ([#604](https://github.com/carlkidcrypto/purpleair_data_logger/issues/604))
+
+---
 <a name="v2026.11.28b0"></a>
 ## [v2026.11.28b0](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.11.27...v2026.11.28b0) (2026-11-27)
 
