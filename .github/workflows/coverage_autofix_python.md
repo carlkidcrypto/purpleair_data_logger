@@ -33,10 +33,10 @@ tools:
   edit:
   bash: true
 imports:
-  - carlkidcrypto/shared-workflows/shared/copilot-defaults.md@ecdb36b050d7b41636d2ff9dd9d8fdf0329f2f11
-  - carlkidcrypto/shared-workflows/shared/safe-outputs-pr.md@ecdb36b050d7b41636d2ff9dd9d8fdf0329f2f11
-  - carlkidcrypto/shared-workflows/shared/codecov-coverage.md@ecdb36b050d7b41636d2ff9dd9d8fdf0329f2f11
-  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@ecdb36b050d7b41636d2ff9dd9d8fdf0329f2f11
+  - carlkidcrypto/shared-workflows/shared/copilot-defaults.md@8547acd05c15c5727e663fb842576fc190030684
+  - carlkidcrypto/shared-workflows/shared/safe-outputs-pr.md@8547acd05c15c5727e663fb842576fc190030684
+  - carlkidcrypto/shared-workflows/shared/codecov-coverage.md@8547acd05c15c5727e663fb842576fc190030684
+  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@8547acd05c15c5727e663fb842576fc190030684
 ---
 
 # Coverage Checks And Suggested Fixes
@@ -46,83 +46,31 @@ implement minimal, safe fixes that improve coverage and reliability.
 
 ## Hard Requirements
 
-- Focus only on this repository.
-- Keep changes scoped and low-risk. Limit each run to at most 1 target test file (1–3 focused test cases).
-- Prefer tests first when improving coverage.
-- Do not open a new pull request if an open automation PR already exists for
-  branch `automation/coverage-autofix-every-3-days`.
-- If no meaningful change is needed, make no file edits and end cleanly.
-- **Bounded file reads (Token Optimization)**:
-  Files larger than 20 KB must **not** be read in full. Use targeted `grep`, `head`,
-  `tail`, or line-range views. Avoid dumping full source or test files into context.
+- Focus only on this repository; limit each run to at most 1 target test file (1–3 focused test cases).
+- Prefer tests first when improving coverage; if no meaningful change is needed, emit `noop`.
+- Do not open a new pull request if an open automation PR already exists for `automation/coverage-autofix-python`.
 
 ## Coverage Check Procedure
 
-**Start with Codecov.** Before running anything, read the pre-fetched Codecov data in
-`/tmp/gh-aw/agent/codecov/summary.md` (see "Codecov Coverage Data" below; dashboard:
-https://app.codecov.io/gh/carlkidcrypto/purpleair_data_logger). Use its missed/partial line numbers for `purpleair_data_logger/*.py`
-as the primary list of gaps, and use the local coverage run below to confirm and refine them.
-If local tests cannot be run, author tests statically for the Codecov-reported gaps and let CI verify them.
+Use the pre-fetched Codecov summary (`/tmp/gh-aw/agent/codecov/summary.md`, dashboard: https://app.codecov.io/gh/carlkidcrypto/purpleair_data_logger) as the primary source of missed/partial lines in `purpleair_data_logger/*.py`.
 
-1. Prepare Python dependencies and run tests with coverage:
-   - `python -m pip install --upgrade pip`
-   - `python -m pip install -r tests/requirements.txt`
-   - `python -m pip install coverage requests_mock purpleair_api`
-   - `cd tests && coverage run -m unittest`
-   - `coverage xml -o coverage.xml`
-   - `coverage report`
-   - Read coverage from `coverage.xml` when available.
-
-2. Evaluate coverage results:
-   - Parse `coverage.xml` to determine overall line and branch coverage percentages.
-   - Identify specific uncovered lines or branches in `purpleair_data_logger/*.py`.
-   - Note any test failures or errors encountered during the run.
-
-3. Determine if action is needed:
-   - If Python coverage is below 90%, or tests reveal clear reliability gaps,
-     create targeted fixes.
-   - If current coverage looks healthy and no concrete improvement is justified,
-     do not change code.
+If Codecov data is unavailable or you need to confirm locally:
+```bash
+python -m pip install -r tests/requirements.txt coverage requests_mock purpleair_api
+cd tests && coverage run -m unittest && coverage xml -o coverage.xml && coverage report
+```
+Target: act if Python coverage is below 90% or tests reveal clear reliability gaps.
 
 ## Fix Strategy
 
-- Prioritize:
-  - Adding missing test coverage for uncovered branches/paths in
-    `purpleair_data_logger/*.py`.
-  - Fixing brittle or flaky tests in `tests/`.
-  - Small correctness fixes discovered while writing tests.
-- Test files live in `tests/` (unittest style) and `behave_tests/` (BDD style).
-- Add new tests to `tests/test_purpleair_data_logger.py` or
-  `tests/test_purpleair_data_logger_helpers.py` as appropriate.
-- Use `requests_mock` for mocking HTTP calls to the PurpleAir API.
-- Do not modify `behave_tests/` unless the fix is specifically for a behaviour
-  described there.
-- Avoid broad refactors or unrelated formatting churn.
-- Run `black` on all modified Python files before creating the PR:
-  ```bash
-  python -m pip install black
-  black <modified_files>
-  ```
-- Keep commits coherent and reviewable.
+- Prioritize uncovered branches/paths in `purpleair_data_logger/*.py`, brittle/flaky tests in `tests/`, or small correctness fixes.
+- Add new tests to `tests/test_purpleair_data_logger.py` or `tests/test_purpleair_data_logger_helpers.py` (unittest style); use `requests_mock` for HTTP mocking.
+- Do not modify `behave_tests/` unless the fix is specifically for a behaviour described there.
+- Format modified Python files with `black` before opening the PR.
 
 ## Pull Request Output
 
-When changes exist, create exactly one PR using this fixed branch name:
-
-- Branch: `automation/coverage-autofix-python`
-- Base: `main`
-- Title style: `[coverage-autofix-py] <short summary>`
-- PR body must include:
-  - Python coverage before/after (if measurable)
-  - Summary of tests added/updated
-  - Any limitations or follow-up recommendations
-
-After creating the PR, attempt a best-effort follow-up label step:
-
-- Add supplemental labels to the created PR when possible: `coverage`, `tests`,
-  `python`.
-- Treat this as non-critical metadata enrichment. If supplemental labeling fails,
-  do not treat the run as a primary failure and do not abandon the created PR.
-
-If no changes are required, report that coverage checks passed without actionable
-improvements.
+- Branch: `automation/coverage-autofix-python` (base: `main`)
+- Title: `[coverage-autofix-py] <short summary>`
+- Include Python coverage before/after (if measurable), summary of tests added/updated, and any limitations.
+- Best-effort supplemental labels: `coverage`, `tests`, `python` (non-critical if labeling fails).
