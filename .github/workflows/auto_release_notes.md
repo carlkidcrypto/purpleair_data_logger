@@ -33,7 +33,7 @@ network:
 tools:
   bash: true
 imports:
-  - carlkidcrypto/shared-workflows/shared/auto-release-notes-core.md@8547acd05c15c5727e663fb842576fc190030684
+  - carlkidcrypto/shared-workflows/shared/auto-release-notes-core.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
 ---
 
 # Auto Update Release Notes
@@ -52,31 +52,10 @@ When a new release is published, generate and update its release notes body on G
 
 ## Steps
 
-0. **Token & AIC Optimization (Helper Script)**:
-   Use the deterministic helper script `.github/scripts/generate_release_notes.py` to minimize token consumption and AI Credit (AIC) usage. The script automatically executes base tag resolution, commit range extraction, theme grouping into the 9 categories, active verb title formatting, PyPI version linking, and skip-protected checks.
+Follow the shared `auto-release-notes-core` workflow (resolving `generate_release_notes.py` from `shared-workflows` when not present locally):
 
-   - If triggered by `release: published`:
-     Determine the published tag name from the release event, then execute:
-     ```bash
-     mkdir -p /tmp/gh-aw/agent
-     python3 .github/scripts/generate_release_notes.py --tag <tag_name> --output-file /tmp/gh-aw/agent/release_notes.md
-     ```
-     (Pass `--additional-context "<context>"` if `additional_context` input is provided).
-     Review `/tmp/gh-aw/agent/release_notes.md` and use the `update_release` tool (or run with `--publish`) to update the release.
-
-   - If triggered by `workflow_dispatch` with `backfill_all: true`:
-     Execute:
-     ```bash
-     python3 .github/scripts/generate_release_notes.py --backfill --publish
-     ```
-     (Append `--additional-context "<context>"` if `additional_context` input is provided).
-
-   - If triggered by `workflow_dispatch` with `backfill_all: false` or unset:
-     Execute:
-     ```bash
-     python3 .github/scripts/generate_release_notes.py --latest --publish
-     ```
-     (Append `--additional-context "<context>"` if `additional_context` input is provided).
+- Pass `--additional-context "<context>"` if `additional_context` input is provided.
+- If triggered by `workflow_dispatch` with `backfill_all: false` or unset, run with `--latest --publish`.
 
 ## Constraints
 
