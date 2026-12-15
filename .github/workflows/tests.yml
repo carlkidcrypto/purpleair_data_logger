@@ -1,4 +1,6 @@
+---
 name: Unit Tests
+
 permissions:
   contents: read
 
@@ -14,100 +16,56 @@ on:
   workflow_dispatch:
 
 jobs:
-  check-source-changes:
-    runs-on: ubuntu-latest
-    outputs:
-      run_job: ${{ steps.changed-files.outputs.any_changed }}
-    steps:
-      - name: Checkout Sourcecode
-        uses: actions/checkout@v7
-
-      - name: Check for changes in source code
-        id: changed-files
-        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@a4fd4c862d701ebca58944ad31ec99267c5dcda1
-        with:
-          files: |
-            codecov.yml
-            .github/workflows/tests.yml
-            purpleair_data_logger/**
-            include/**
-            src/**
-            interface/**
-            tools/**
-            configs/**
-            tests/**
-            python_tests/**
-            setup.py
-            setup.cfg
-            pyproject.toml
-
-  Unit_Tests:
-    name: ${{ matrix.os }} using Python ${{ matrix.python-version }}
-    runs-on: ${{ matrix.os }}
-    needs: check-source-changes
-    if: needs.check-source-changes.outputs.run_job == 'true' || github.event_name == 'workflow_dispatch'
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-        python-version: ['3.11', '3.12', '3.13', '3.14', '3.15']
-
-    steps:
-      - name: Check out repository code
-        uses: actions/checkout@v7
-
-      - name: Checkout purpleair_api C++17 base layer (CalSemVer v2026.12.10b0)
-        uses: actions/checkout@v7
-        with:
-          repository: carlkidcrypto/purpleair_api
-          ref: v2026.12.10b0
-          path: third_party/purpleair_api
-
-      - name: Set up Python env for running unit tests...
-        uses: actions/setup-python@v7
-        with:
-          python-version: ${{ matrix.python-version }}
-
-      - name: Install native build dependencies & Python requirements
-        uses: carlkidcrypto/os-specific-runner@8ff663695de77e658838f614f4d6876a2db203aa # v2026.12.10-beta.0
-        with:
-          linux: |
+  tests:
+    permissions:
+      contents: read
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_tests_python.yml@a4fd4c862d701ebca58944ad31ec99267c5dcda1
+    with:
+      os-list: '["ubuntu-latest", "macos-latest", "windows-latest"]'
+      python-versions: '["3.11", "3.12", "3.13", "3.14", "3.15"]'
+      requirements-file: ''
+      third-party-repo: carlkidcrypto/purpleair_api
+      third-party-ref: v2026.12.10b0
+      third-party-path: third_party/purpleair_api
+      setup-cmd: |
+        case "${RUNNER_OS}" in
+          Linux)
             sudo apt-get update
             sudo apt-get install -y swig libcurl4-openssl-dev pkg-config xvfb tk-dev python3-tk
-            python -m pip install --upgrade pip setuptools wheel pytest
-            python -m pip install --pre -r tests/requirements.txt || (python -m pip install ./third_party/purpleair_api/python && python -m pip install -r tests/requirements.txt --no-deps)
-            python setup.py build_ext --inplace
-          macos: |
+            ;;
+          macOS)
             brew install swig pkg-config
-            python -m pip install --upgrade pip setuptools wheel pytest
-            python -m pip install --pre -r tests/requirements.txt || (python -m pip install ./third_party/purpleair_api/python && python -m pip install -r tests/requirements.txt --no-deps)
-            python setup.py build_ext --inplace
-          windows: |
+            ;;
+          Windows)
             choco install swig -y
-            python -m pip install --upgrade pip setuptools wheel pytest
-            python -m pip install --pre -r tests/requirements.txt || (python -m pip install ./third_party/purpleair_api/python && python -m pip install -r tests/requirements.txt --no-deps)
-            python setup.py build_ext --inplace
-
-      - name: Run C++17/SWIG/GUI pytest suite and legacy unittest suite
-        uses: carlkidcrypto/os-specific-runner@8ff663695de77e658838f614f4d6876a2db203aa # v2026.12.10-beta.0
-        with:
-          linux: |
-            xvfb-run -a coverage run --data-file=tests/.coverage -m pytest python_tests/ -v
-            cd tests
-            coverage run --append -m unittest && coverage xml -o ${{matrix.os}}_${{matrix.python-version}}_coverage.xml && coverage json -o ${{matrix.os}}_${{matrix.python-version}}_coverage.json
-          macos: |
-            coverage run --data-file=tests/.coverage -m pytest python_tests/ -v
-            cd tests
-            coverage run --append -m unittest && coverage xml -o ${{matrix.os}}_${{matrix.python-version}}_coverage.xml && coverage json -o ${{matrix.os}}_${{matrix.python-version}}_coverage.json
-          windows: |
-            coverage run --data-file=tests/.coverage -m pytest python_tests/ -v
-            cd tests ; coverage run --append -m unittest ; coverage xml -o ${{matrix.os}}_${{matrix.python-version}}_coverage.xml ; coverage json -o ${{matrix.os}}_${{matrix.python-version}}_coverage.json
-
-      - name: Upload coverage reports to Codecov
-        if: always()
-        uses: carlkidcrypto/shared-workflows/actions/upload-codecov@a4fd4c862d701ebca58944ad31ec99267c5dcda1
-        with:
-          token: ${{ secrets.CODECOV_TOKEN }}
-          files: tests/${{matrix.os}}_${{matrix.python-version}}_coverage.xml,tests/coverage.xml
-          flags: python
-          fail-ci-if-error: 'false'
+            ;;
+        esac
+      install-cmd: |
+        python -m pip install --upgrade pip setuptools wheel pytest
+        python -m pip install --pre -r tests/requirements.txt || (python -m pip install ./third_party/purpleair_api/python && python -m pip install -r tests/requirements.txt --no-deps)
+        python setup.py build_ext --inplace
+      test-cmd: |
+        if [ "${RUNNER_OS}" = "Linux" ]; then
+          xvfb-run -a coverage run --data-file=tests/.coverage -m pytest python_tests/ -v
+        else
+          coverage run --data-file=tests/.coverage -m pytest python_tests/ -v
+        fi
+        cd tests
+        coverage run --append -m unittest
+        coverage xml -o ../coverage.xml
+      coverage-flags: 'python'
+      changed-files-patterns: |
+        codecov.yml
+        .github/workflows/tests.yml
+        purpleair_data_logger/**
+        include/**
+        src/**
+        interface/**
+        tools/**
+        configs/**
+        tests/**
+        python_tests/**
+        setup.py
+        setup.cfg
+        pyproject.toml
+    secrets: inherit
