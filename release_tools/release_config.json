@@ -1,0 +1,15 @@
+{
+  "version_source": "setup.cfg",
+  "excludes": [
+    "tests/**",
+    ".github/workflows/**",
+    "tools/prepare_purpleair_api_source.py",
+    "purpleair_data_logger/PurpleAirMatterDataLogger.py",
+    "purpleair_data_logger/PurpleAirMatterDataLoggerConstants.py",
+    "sphinx_docs_build/source/Requirements.rst",
+    "sphinx_docs_build/source/PurpleAirMatterDataLogger.rst"
+  ],
+  "verify_commands": [
+    ["pytest", "python_tests/", "-q"]
+  ]
+}
