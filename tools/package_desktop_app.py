@@ -334,7 +334,7 @@ def package_windows_artifacts(
         iss_file = REPO_ROOT / "tools" / "windows_installer.iss"
         if iscc and iss_file.is_file():
             if not re.fullmatch(
-                r"[0-9]+(?:\.[0-9]+){1,3}(?:[a-zA-Z0-9._-]+)?", version
+                r"[0-9]+(?:\.[0-9]+){1,3}(?:[a-zA-Z-][a-zA-Z0-9._-]*)?", version
             ):
                 raise ValueError(f"Invalid installer version string: {version!r}")
             resolved_exe = exe_src.resolve()
