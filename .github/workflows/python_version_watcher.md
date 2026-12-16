@@ -26,8 +26,8 @@ safe-outputs:
       - .github/workflows/tests.yml
 
 imports:
-  - carlkidcrypto/shared-workflows/shared/python-version-watcher-core.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
-  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
+  - carlkidcrypto/shared-workflows/shared/python-version-watcher-core.md@20fd5b4b0a3d53a9090c80a8e3c87577a9166620
+  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@20fd5b4b0a3d53a9090c80a8e3c87577a9166620
 ---
 
 ## Repository Targets

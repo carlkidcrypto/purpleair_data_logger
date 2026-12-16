@@ -19,7 +19,7 @@ jobs:
   tests:
     permissions:
       contents: read
-    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_tests_python.yml@a4fd4c862d701ebca58944ad31ec99267c5dcda1
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_tests_python.yml@20fd5b4b0a3d53a9090c80a8e3c87577a9166620
     with:
       os-list: '["ubuntu-latest", "macos-latest", "windows-latest"]'
       python-versions: '["3.11", "3.12", "3.13", "3.14", "3.15"]'
