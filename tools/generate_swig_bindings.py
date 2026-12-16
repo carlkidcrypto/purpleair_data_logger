@@ -6,10 +6,25 @@ python, javascript (Node.js N-API), csharp (.NET), and go (cgo).
 from __future__ import annotations
 
 import argparse
+import re
 import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+_SWIG_BIN_NAME_RE = re.compile(r"^swig(?:\d+(?:\.\d+)*)?(?:\.exe)?$", re.IGNORECASE)
+
+
+def _validate_swig_executable(swig_bin: str) -> str:
+    """Validate that swig_bin resolves to an actual SWIG executable."""
+    resolved = shutil.which(swig_bin)
+    candidate = Path(resolved).resolve() if resolved else Path(swig_bin).resolve()
+    if not _SWIG_BIN_NAME_RE.fullmatch(candidate.name):
+        raise ValueError(f"Unsupported SWIG executable name: {candidate.name!r}")
+    if not candidate.is_file():
+        raise FileNotFoundError(f"SWIG executable not found: {candidate}")
+    return str(candidate)
+
 
 ROOT = Path(__file__).resolve().parent.parent
 INTERFACE_FILE = ROOT / "interface" / "purpleair_data_logger.i"
@@ -50,15 +65,16 @@ def generate_language(swig_bin: str, lang: str, out_base: Path) -> Path:
     if lang not in LANGUAGE_SPECS:
         raise ValueError(f"Unsupported SWIG target language: {lang}")
 
+    validated_swig = _validate_swig_executable(swig_bin)
     spec = LANGUAGE_SPECS[lang]
-    lang_dir = out_base / lang
+    lang_dir = (out_base / lang).resolve()
     if lang_dir.exists():
         shutil.rmtree(lang_dir)
     lang_dir.mkdir(parents=True, exist_ok=True)
 
     wrapper_path = lang_dir / str(spec["wrapper"])
     cmd = [
-        swig_bin,
+        validated_swig,
         *list(spec["flags"]),  # type: ignore[arg-type]
         f"-I{INCLUDE_DIR}",
         f"-I{INTERFACE_DIR}",
