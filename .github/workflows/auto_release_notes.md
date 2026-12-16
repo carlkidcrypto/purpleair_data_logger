@@ -33,7 +33,7 @@ network:
 tools:
   bash: true
 imports:
-  - carlkidcrypto/shared-workflows/shared/auto-release-notes-core.md@a4fd4c862d701ebca58944ad31ec99267c5dcda1
+  - carlkidcrypto/shared-workflows/shared/auto-release-notes-core.md@1713fb5e0ec5186fb3b94f9e8db228240178ba37
 ---
 
 # Auto Update Release Notes
