@@ -1,7 +1,38 @@
-Last Updated: 2026-12-11 07:46:11 UTC
+Last Updated: 2026-12-17 06:22:28 UTC
 
 # Changelog
 
+<a name="v2026.12.16b0"></a>
+## [v2026.12.16b0](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.12.10b0...v2026.12.16b0) (2026-12-16)
+
+### Changes
+
+#### Bug Fixes
+
+- fix(sonar): resolve all 3 SonarQube Cloud security vulnerabilities (Security A) ([#659](https://github.com/carlkidcrypto/purpleair_data_logger/issues/659))
+
+#### Documentation Updates
+
+- docs: add versioned documentation for v2026.12.10b0 ([#639](https://github.com/carlkidcrypto/purpleair_data_logger/issues/639))
+
+#### Maintenance
+
+- chore(release): bump purpleair_data_logger to v2026.12.16b0 and purpleair_api to v2026.12.16b0 ([#657](https://github.com/carlkidcrypto/purpleair_data_logger/issues/657))
+- chore(ci): bump shared-workflows SHA to 1713fb5 and remove duplicated winget generator ([#656](https://github.com/carlkidcrypto/purpleair_data_logger/issues/656))
+- chore(sonar): include tests and release_tools in SonarCloud analysis ([#653](https://github.com/carlkidcrypto/purpleair_data_logger/issues/653))
+- chore(release): migrate release.sh to shared-workflows bump_version_shim ([#652](https://github.com/carlkidcrypto/purpleair_data_logger/issues/652))
+- chore: migrate NuGet and Python test workflows to shared-workflows ([#651](https://github.com/carlkidcrypto/purpleair_data_logger/issues/651))
+- chore: adopt shared-workflows DRY wave 3 (a4fd4c8) ([#650](https://github.com/carlkidcrypto/purpleair_data_logger/issues/650))
+- chore: adopt shared-workflows DRY wave 2 (8547acd) ([#649](https://github.com/carlkidcrypto/purpleair_data_logger/issues/649))
+- chore: prune drifted local agents, unused scripts, and replace release.sh with thin wrapper ([#648](https://github.com/carlkidcrypto/purpleair_data_logger/issues/648))
+- chore(ci): bump carlkidcrypto/shared-workflows to ecdb36b050d7 ([#645](https://github.com/carlkidcrypto/purpleair_data_logger/issues/645))
+- chore(ci): bump carlkidcrypto/os-specific-runner to v2026.12.10-beta.0 (8ff6636) ([#642](https://github.com/carlkidcrypto/purpleair_data_logger/issues/642))
+
+#### Updates
+
+- [changelog] Update CHANGELOG.md ([#638](https://github.com/carlkidcrypto/purpleair_data_logger/issues/638))
+
+---
 <a name="v2026.12.10b0"></a>
 ## [v2026.12.10b0](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.11.28b0...v2026.12.10b0) (2026-12-10)
 
