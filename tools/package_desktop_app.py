@@ -333,11 +333,21 @@ def package_windows_artifacts(
         iscc = find_iscc_compiler()
         iss_file = REPO_ROOT / "tools" / "windows_installer.iss"
         if iscc and iss_file.is_file():
+            if not re.fullmatch(
+                r"[0-9]+(?:\.[0-9]+){1,3}(?:[a-zA-Z-][a-zA-Z0-9._-]*)?", version
+            ):
+                raise ValueError(f"Invalid installer version string: {version!r}")
+            resolved_exe = exe_src.resolve()
+            resolved_iss = iss_file.resolve()
+            if not resolved_exe.is_file():
+                raise FileNotFoundError(
+                    f"Installer source binary not found: {resolved_exe}"
+                )
             cmd = [
                 iscc,
                 f"/DAppVersion={version}",
-                f"/DSourceExe={exe_src.resolve()}",
-                str(iss_file.resolve()),
+                f"/DSourceExe={resolved_exe}",
+                str(resolved_iss),
             ]
             subprocess.run(cmd, check=True)
             setup_exe = dist_dir / "PurpleAirDataLogger-Windows-x64-Setup.exe"
