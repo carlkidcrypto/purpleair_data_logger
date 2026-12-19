@@ -623,10 +623,13 @@ Windows 11 **Smart App Control** or **SmartScreen** may block unsigned ``.exe`` 
    & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\python.exe" -m pip install --upgrade pip
    & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\python.exe" -m pip install purpleair_data_logger
 
-   # Launch the Desktop GUI (Tkinter) or Web Studio
+   # Create Windows Desktop & Start Menu icons (Smart App Control-safe via pythonw.exe)
+   & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\python.exe" -m purpleair_data_logger.cli install-shortcuts
+
+   # Or launch the Desktop GUI (Tkinter) / Web Studio directly via signed python.exe
    New-Item -ItemType Directory -Force -Path "$env:APPDATA\PurpleAirDataLogger" | Out-Null
    Set-Location "$env:APPDATA\PurpleAirDataLogger"
-   & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\purpleair-data-logger-gui.exe" --frontend tk
+   & "$env:USERPROFILE\.purpleair-data-logger-venv\Scripts\python.exe" -m purpleair_data_logger.cli gui --frontend tk
 
 Verifying Downloaded Release Artifacts
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^

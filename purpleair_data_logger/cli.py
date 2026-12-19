@@ -21,6 +21,11 @@ def main(argv: Sequence[str] | None = None) -> int:
 
         return gui_main(args[1:])
 
+    if args and args[0] == "install-shortcuts":
+        from .shortcuts import main as shortcuts_main
+
+        return shortcuts_main(args[1:])
+
     vec = StringVector(args)
     return int(CliRunner.run(vec))
 
