@@ -454,13 +454,20 @@ native library, and ``tools/prepare_purpleair_api_source.py`` shall locate or pr
 (``PurpleAirDataLogger.app``, ``PurpleAirDataLogger-macOS-<arch>.dmg``), and Windows
 (``PurpleAirDataLogger-Windows-x64.exe``, ``PurpleAirDataLogger-Windows-x64-Setup.exe``).
 
+**[PKG-003]** ``purpleair_data_logger/shortcuts.py`` and the ``install-shortcuts`` CLI subcommand
+shall create user-level Desktop and Start Menu shortcuts (Windows ``.lnk`` targeting ``pythonw.exe``
+/ ``python.exe -m purpleair_data_logger.cli gui`` with bundled ``app_icon.ico`` and
+``%APPDATA%\PurpleAirDataLogger`` working directory, Linux ``.desktop`` entries, and macOS
+``.command`` launchers) so wheel-installed copies launch cleanly under Windows 11 Smart App Control
+without unsigned ``.exe`` shims.
+
 Unified CLI & cross-platform Studio GUI requirements
 ----------------------------------------------------
 
 **[UCLI-001]** The ``purpleair-data-logger`` CLI shall provide ``run``, ``validate``, ``probe``,
-``request``, ``set``, ``inspect``, ``init-config``, ``gui``, ``schema``, ``version``, and ``help``
-subcommands with ``--json`` machine-readable output support, while preserving all existing
-``python -m purpleair_data_logger.<ModuleName>`` entry points.
+``request``, ``set``, ``inspect``, ``init-config``, ``gui``, ``install-shortcuts``, ``schema``,
+``version``, and ``help`` subcommands with ``--json`` machine-readable output support, while
+preserving all existing ``python -m purpleair_data_logger.<ModuleName>`` entry points.
 
 **[GUI-001]** Both Cross-Platform Graphical User Interfaces — Native Desktop Studio
 (``tkinter.ttk``) and Browser Web Studio (``http.server.ThreadingHTTPServer`` + HTML5/SVG) — shall
