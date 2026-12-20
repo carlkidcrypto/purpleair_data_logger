@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(purpleair_data_logger_csharp VERSION 2026.11.3 LANGUAGES C CXX)
+project(purpleair_data_logger_csharp VERSION 2026.12.20 LANGUAGES C CXX)
 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)

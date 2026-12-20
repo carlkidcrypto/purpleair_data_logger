@@ -153,7 +153,7 @@ def test_format_msix_version() -> None:
     from tools.package_desktop_app import format_msix_version
 
     assert format_msix_version("2026.11.27") == "2026.11.27.0"
-    assert format_msix_version("2026.12.16b0") == "2026.12.16.0"
+    assert format_msix_version("2026.12.20") == "2026.12.20.0"
     assert format_msix_version("2026.12") == "2026.12.0.0"
     assert format_msix_version("99999.1.2a1") == "65535.1.2.0"
 
@@ -181,7 +181,7 @@ def test_appx_manifest_and_build_msix_package(tmp_path: Path, monkeypatch) -> No
     msix_path = package_desktop_app.build_msix_package(
         dist_dir=tmp_path,
         exe_src=exe_src,
-        version="2026.12.16b0",
+        version="2026.12.20",
         arch="x64",
     )
     assert msix_path is not None

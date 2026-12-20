@@ -1,7 +1,7 @@
 project(
   'purpleair_data_logger',
   ['c', 'cpp'],
-  version: '2026.12.16b0',
+  version: '2026.12.20',
   license: 'MIT',
   default_options: [
     'c_std=c11',

@@ -28,7 +28,7 @@ jobs:
       archive-name: 'purpleair_data_logger-go.tar.gz'
       python-version: '3.13'
       third-party-repo: 'carlkidcrypto/purpleair_api'
-      third-party-ref: 'v2026.12.10b0'
+      third-party-ref: 'v2026.12.19'
       third-party-path: 'third_party/purpleair_api'
       setup-cmd: |
         sudo apt-get update
