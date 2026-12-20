@@ -44,6 +44,17 @@ struct PsqlSink::Impl {
    PGconn* conn = nullptr;
 #endif
 
+   ~Impl() {
+#ifdef PURPLEAIR_DL_HAVE_LIBPQ
+      // GCOVR_EXCL_START
+      if (conn) {
+         PQfinish(conn);
+         conn = nullptr;
+      }
+      // GCOVR_EXCL_STOP
+#endif
+   }
+
    bool exec_ddl(char const* sql, std::string& err) {
       if (cfg.conninfo == "stub_schema_error") {
          err = "simulated test failure";
@@ -131,16 +142,7 @@ PsqlSink::PsqlSink(PsqlSinkConfig config) : m_impl(std::make_unique<Impl>()) {
    }
 }
 
-PsqlSink::~PsqlSink() {
-#ifdef PURPLEAIR_DL_HAVE_LIBPQ
-   // GCOVR_EXCL_START
-   if (m_impl && m_impl->conn) {
-      PQfinish(m_impl->conn);
-      m_impl->conn = nullptr;
-   }
-   // GCOVR_EXCL_STOP
-#endif
-}
+PsqlSink::~PsqlSink() = default;
 
 void PsqlSink::write_batch(Batch const& batch) {
    if (!m_impl->cfg.enabled) {

@@ -26,6 +26,25 @@ struct SqliteSink::Impl {
    int pending_samples = 0;
    std::chrono::steady_clock::time_point last_commit = std::chrono::steady_clock::now();
 
+   ~Impl() {
+      if (stmt_insert_series) {
+         sqlite3_finalize(stmt_insert_series);
+         stmt_insert_series = nullptr;
+      }
+      if (stmt_select_series) {
+         sqlite3_finalize(stmt_select_series);
+         stmt_select_series = nullptr;
+      }
+      if (stmt_insert_sample) {
+         sqlite3_finalize(stmt_insert_sample);
+         stmt_insert_sample = nullptr;
+      }
+      if (db) {
+         sqlite3_close(db);
+         db = nullptr;
+      }
+   }
+
    void exec_sql(char const* sql) {
       char* errmsg = nullptr;
       int rc = sqlite3_exec(db, sql, nullptr, nullptr, &errmsg);
@@ -172,18 +191,10 @@ SqliteSink::SqliteSink(SqliteSinkConfig config) : m_impl(std::make_unique<Impl>(
 
 SqliteSink::~SqliteSink() {
 #ifdef PURPLEAIR_DL_HAVE_SQLITE3
-   flush();
-   if (m_impl->stmt_insert_series) {
-      sqlite3_finalize(m_impl->stmt_insert_series);
-   }
-   if (m_impl->stmt_select_series) {
-      sqlite3_finalize(m_impl->stmt_select_series);
-   }
-   if (m_impl->stmt_insert_sample) {
-      sqlite3_finalize(m_impl->stmt_insert_sample);
-   }
-   if (m_impl->db) {
-      sqlite3_close(m_impl->db);
+   try {
+      flush();
+   } catch (...) { // GCOVR_EXCL_LINE
+      // Never propagate exceptions out of a destructor.
    }
 #endif
 }
