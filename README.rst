@@ -445,6 +445,7 @@ Usage PurpleAirMatterDataLogger.py
                                        [-paa_local_sensor_request_json_file FILE]
                                        [--http-host HTTP_HOST]
                                        [--http-port HTTP_PORT] [--matter-only]
+                                       [--offline-grace-seconds OFFLINE_GRACE_SECONDS]
                                        [-save_file_path SAVE_FILE_PATH]
 
 Run the continuous HTTP service with the Matter sample configuration:
@@ -481,7 +482,7 @@ Continuous cloud configuration requires ``sensor_indexes``; local configuration 
 Sample JSON Configuration File(s)
 ---------------------------------
 
-The following sample json configuration files can be used with any of the data loggers.
+The following sample json configuration files can be used with the standard data loggers (``PurpleAirMatterDataLogger`` uses ``sensor_indexes`` as shown in `sample_matter_request_json_file.json <./sample_json_config_files/sample_matter_request_json_file.json>`__ for cloud sensors or ``sensor_ip_list`` for local sensors, and does not support group configs or the ``sensor_index`` single-sensor sample unchanged).
 
 PAA Single Sensor Request Example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -584,7 +585,7 @@ The below snippet is taken from the PurpleAirAPI (PAA) documentation:
 PAA Group Sensor Request Example
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Out of the parameters in the file below ``sensor_group_name``, ``add_sensors_to_group``, and ``sensor_index_list`` are custom settings not defined in the official PAA documentation. These three setting help drive the ``group`` request feature.
+Out of the parameters in the file below ``sensor_group_name``, ``add_sensors_to_group``, and ``sensor_index_list`` are custom settings not defined in the official PAA documentation. These three settings help drive the ``group`` request feature.
 
 ``sensor_group_name`` - This will be the name assigned to your group. If it doesn't exist already, it will be created.
 Otherwise, the first group matching the name will be used.
