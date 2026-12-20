@@ -10,7 +10,7 @@ is provided by ``purpleair_api.PurpleAirMatterConverter``. This logger does not
 implement Matter transport, discovery, commissioning, fabrics, or certification.
 
 To publish this JSON as commissionable Matter devices for Google Home or Home
-Assistant, use the proposed companion bridge described in
+Assistant, use the companion bridge described in
 :doc:`JSONToMatterBridge`.
 
 Continuous HTTP service
