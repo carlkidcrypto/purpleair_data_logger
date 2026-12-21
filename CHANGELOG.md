@@ -1,7 +1,43 @@
-Last Updated: 2026-12-17 06:22:28 UTC
+Last Updated: 2026-12-21 03:44:56 UTC
 
 # Changelog
 
+<a name="v2026.12.20"></a>
+## [v2026.12.20](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.12.16b0...v2026.12.20) (2026-12-20)
+
+### Changes
+
+#### Bug Fixes
+
+- fix(docs): rename .github/README.md to .github/AI_TOOLING.md so GitHub renders root README ([#672](https://github.com/carlkidcrypto/purpleair_data_logger/issues/672))
+
+#### Build System
+
+- build(deps): Bump carlkidcrypto/os-specific-runner ([#665](https://github.com/carlkidcrypto/purpleair_data_logger/issues/665))
+- build(deps): Bump peter-evans/create-pull-request from 8.1.3 to 8.1.4 ([#664](https://github.com/carlkidcrypto/purpleair_data_logger/issues/664))
+
+#### Documentation Updates
+
+- docs: clarify Matter CLI usage, sample config scope, and bridge wording ([#674](https://github.com/carlkidcrypto/purpleair_data_logger/issues/674))
+- docs: add versioned documentation for v2026.12.16b0 ([#661](https://github.com/carlkidcrypto/purpleair_data_logger/issues/661))
+
+#### Features
+
+- feat(ci): POC compile-time AddressSanitizer (ASan) + UBSan support ([#677](https://github.com/carlkidcrypto/purpleair_data_logger/issues/677)) ([#678](https://github.com/carlkidcrypto/purpleair_data_logger/issues/678))
+- feat(shortcuts): add install-shortcuts CLI subcommand for Windows Desktop/Start Menu icons ([#671](https://github.com/carlkidcrypto/purpleair_data_logger/issues/671))
+
+#### Maintenance
+
+- chore(release): prepare stable release v2026.12.20 and bump purpleair_api to 2026.12.19 ([#679](https://github.com/carlkidcrypto/purpleair_data_logger/issues/679))
+- chore(aw): upgrade gh-aw to v1.4.8 and recompile agentic workflows ([#673](https://github.com/carlkidcrypto/purpleair_data_logger/issues/673))
+- chore(tools): prune tools/install_desktop_launcher.py ([#667](https://github.com/carlkidcrypto/purpleair_data_logger/issues/667))
+- chore(ci): bump shared-workflows to e3c8f17 and adopt reusable_go_publish ([#666](https://github.com/carlkidcrypto/purpleair_data_logger/issues/666))
+
+#### Updates
+
+- [changelog] Update CHANGELOG.md ([#660](https://github.com/carlkidcrypto/purpleair_data_logger/issues/660))
+
+---
 <a name="v2026.12.16b0"></a>
 ## [v2026.12.16b0](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.12.10b0...v2026.12.16b0) (2026-12-16)
 
