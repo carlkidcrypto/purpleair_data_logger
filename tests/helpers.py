@@ -2195,3 +2195,28 @@ EXPECTED_FILE_CONTENTS_8 = {
     "pm2.5_1week_b": 9.9,
     "time_stamp_b": 1695569319,
 }
+
+
+_DEFAULT_VISIBILITY_FIELDS = {
+    "scattering_coefficient": 0.0,
+    "scattering_coefficient_a": 0.0,
+    "scattering_coefficient_b": 0.0,
+    "deciviews": 0.0,
+    "deciviews_a": 0.0,
+    "deciviews_b": 0.0,
+    "visual_range": 0.0,
+    "visual_range_a": 0.0,
+    "visual_range_b": 0.0,
+}
+
+for _fixture in (
+    *DATA_OUT_1,
+    DATA_OUT_2,
+    DATA_OUT_3,
+    DATA_OUT_4,
+    DATA_OUT_5,
+    LOCAL_API_DATA_OUT_1,
+    LOCAL_API_DATA_OUT_2,
+    EXPECTED_VALUE_1,
+):
+    _fixture.update(_DEFAULT_VISIBILITY_FIELDS)

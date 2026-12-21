@@ -77,11 +77,11 @@ jobs:
       - name: Checkout purpleair_data_logger
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
 
-      - name: Checkout purpleair_api C++17 base layer (v2026.12.16b0)
+      - name: Checkout purpleair_api C++17 base layer (v2026.12.19)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           repository: carlkidcrypto/purpleair_api
-          ref: v2026.12.16b0
+          ref: v2026.12.19
           path: third_party/purpleair_api
 
       - name: Set up Python 3.13
@@ -108,11 +108,11 @@ jobs:
         uses: carlkidcrypto/os-specific-runner@a1c2826bec47cd09d54cd4991735843fb9ce3d74 # v2026.12.10-beta.0
         with:
           linux: |
-            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install --pre "purpleair_api>=2026.12.16b0" || python -m pip install ./third_party/purpleair_api/python)
+            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python)
             python setup.py build_ext --inplace
             python tools/package_desktop_app.py --platform linux
           macos: |
-            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install --pre "purpleair_api>=2026.12.16b0" || python -m pip install ./third_party/purpleair_api/python)
+            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python)
             python setup.py build_ext --inplace
             python tools/package_desktop_app.py --platform macos
           windows: |
@@ -120,7 +120,7 @@ jobs:
             python -m pip install --upgrade pip setuptools wheel pyinstaller
             if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
             $ErrorActionPreference = 'Continue'
-            python -m pip install --pre "purpleair_api>=2026.12.16b0"
+            python -m pip install "purpleair_api>=2026.12.19"
             if ($LASTEXITCODE -ne 0) {
               $ErrorActionPreference = 'Stop'
               python -m pip install ./third_party/purpleair_api/python

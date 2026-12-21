@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 PURPLEAIR_API_REPO_URL = "https://github.com/carlkidcrypto/purpleair_api.git"
-PURPLEAIR_API_CALSEMVER_TAG = "v2026.12.16b0"
+PURPLEAIR_API_CALSEMVER_TAG = "v2026.12.19"
 PURPLEAIR_API_REF = os.environ.get("PURPLEAIR_API_GIT_REF", PURPLEAIR_API_CALSEMVER_TAG)
 
 
@@ -92,7 +92,7 @@ def main(argv: list[str] | None = None) -> int:
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Ensure pinned CalSemVer alpha purpleair_api C++17 sources are available."
+        description="Ensure pinned CalSemVer purpleair_api C++17 sources are available."
     )
     parser.add_argument("--tag", default=PURPLEAIR_API_CALSEMVER_TAG)
     args = parser.parse_args(argv)

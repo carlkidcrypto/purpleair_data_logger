@@ -25,7 +25,7 @@ jobs:
       python-versions: '["3.11", "3.12", "3.13", "3.14", "3.15"]'
       requirements-file: ''
       third-party-repo: carlkidcrypto/purpleair_api
-      third-party-ref: v2026.12.10b0
+      third-party-ref: v2026.12.19
       third-party-path: third_party/purpleair_api
       setup-cmd: |
         case "${RUNNER_OS}" in
@@ -42,7 +42,7 @@ jobs:
         esac
       install-cmd: |
         python -m pip install --upgrade pip setuptools wheel pytest
-        python -m pip install --pre -r tests/requirements.txt || (python -m pip install ./third_party/purpleair_api/python && python -m pip install -r tests/requirements.txt --no-deps)
+        python -m pip install -r tests/requirements.txt || (python -m pip install ./third_party/purpleair_api/python && python -m pip install -r tests/requirements.txt --no-deps)
         python setup.py build_ext --inplace
       test-cmd: |
         if [ "${RUNNER_OS}" = "Linux" ]; then
