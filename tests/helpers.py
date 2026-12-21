@@ -162,18 +162,6 @@ LOCAL_API_DATA_IN_2 = {
     "ssid": "WIFI-NAME-GOES-HERE",
 }
 
-_DEFAULT_VISIBILITY_FIELDS = {
-    "scattering_coefficient": 0.0,
-    "scattering_coefficient_a": 0.0,
-    "scattering_coefficient_b": 0.0,
-    "deciviews": 0.0,
-    "deciviews_a": 0.0,
-    "deciviews_b": 0.0,
-    "visual_range": 0.0,
-    "visual_range_a": 0.0,
-    "visual_range_b": 0.0,
-}
-
 DATA_OUT_1 = [
     {
         "data_time_stamp": 1659710232,
@@ -285,7 +273,6 @@ DATA_OUT_1 = [
         "10.0_um_count": 0.0,
         "10.0_um_count_a": 0.0,
         "10.0_um_count_b": 0.0,
-        **_DEFAULT_VISIBILITY_FIELDS,
         "primary_id_a": 0,
         "primary_key_a": "",
         "secondary_id_a": 0,
@@ -405,7 +392,6 @@ DATA_OUT_1 = [
         "10.0_um_count": 0.0,
         "10.0_um_count_a": 0.0,
         "10.0_um_count_b": 0.0,
-        **_DEFAULT_VISIBILITY_FIELDS,
         "primary_id_a": 0,
         "primary_key_a": "",
         "secondary_id_a": 0,
@@ -525,7 +511,6 @@ DATA_OUT_1 = [
         "10.0_um_count": 0.0,
         "10.0_um_count_a": 0.0,
         "10.0_um_count_b": 0.0,
-        **_DEFAULT_VISIBILITY_FIELDS,
         "primary_id_a": 0,
         "primary_key_a": "",
         "secondary_id_a": 0,
@@ -647,7 +632,6 @@ DATA_OUT_2 = {
     "10.0_um_count": 0.0,
     "10.0_um_count_a": 0.0,
     "10.0_um_count_b": 0.0,
-    **_DEFAULT_VISIBILITY_FIELDS,
     "primary_id_a": 0,
     "primary_key_a": "",
     "secondary_id_a": 0,
@@ -768,7 +752,6 @@ DATA_OUT_3 = {
     "10.0_um_count": 0.0,
     "10.0_um_count_a": 0.0,
     "10.0_um_count_b": 0.0,
-    **_DEFAULT_VISIBILITY_FIELDS,
     "primary_id_a": 0,
     "primary_key_a": "",
     "secondary_id_a": 0,
@@ -888,7 +871,6 @@ DATA_OUT_4 = {
     "10.0_um_count": 0.0,
     "10.0_um_count_a": 0.0,
     "10.0_um_count_b": 0.0,
-    **_DEFAULT_VISIBILITY_FIELDS,
     "primary_id_a": 0,
     "primary_key_a": "",
     "secondary_id_a": 0,
@@ -1008,7 +990,6 @@ DATA_OUT_5 = {
     "10.0_um_count": 0.0,
     "10.0_um_count_a": 0.0,
     "10.0_um_count_b": 0.0,
-    **_DEFAULT_VISIBILITY_FIELDS,
     "primary_id_a": 0,
     "primary_key_a": "",
     "secondary_id_a": 0,
@@ -1129,7 +1110,6 @@ LOCAL_API_DATA_OUT_1 = {
     "10.0_um_count": 0.0,
     "10.0_um_count_a": 0.0,
     "10.0_um_count_b": 0.0,
-    **_DEFAULT_VISIBILITY_FIELDS,
     "primary_id_a": 0,
     "primary_key_a": "",
     "secondary_id_a": 0,
@@ -1250,7 +1230,6 @@ LOCAL_API_DATA_OUT_2 = {
     "10.0_um_count": 0.0,
     "10.0_um_count_a": 0.0,
     "10.0_um_count_b": 0.0,
-    **_DEFAULT_VISIBILITY_FIELDS,
     "primary_id_a": 0,
     "primary_key_a": "",
     "secondary_id_a": 0,
@@ -1369,7 +1348,6 @@ EXPECTED_VALUE_1 = {
     "10.0_um_count": 0.0,
     "10.0_um_count_a": 0.0,
     "10.0_um_count_b": 0.0,
-    **_DEFAULT_VISIBILITY_FIELDS,
     "primary_id_a": 0,
     "primary_key_a": "",
     "secondary_id_a": 0,
@@ -2217,3 +2195,28 @@ EXPECTED_FILE_CONTENTS_8 = {
     "pm2.5_1week_b": 9.9,
     "time_stamp_b": 1695569319,
 }
+
+
+_DEFAULT_VISIBILITY_FIELDS = {
+    "scattering_coefficient": 0.0,
+    "scattering_coefficient_a": 0.0,
+    "scattering_coefficient_b": 0.0,
+    "deciviews": 0.0,
+    "deciviews_a": 0.0,
+    "deciviews_b": 0.0,
+    "visual_range": 0.0,
+    "visual_range_a": 0.0,
+    "visual_range_b": 0.0,
+}
+
+for _fixture in (
+    *DATA_OUT_1,
+    DATA_OUT_2,
+    DATA_OUT_3,
+    DATA_OUT_4,
+    DATA_OUT_5,
+    LOCAL_API_DATA_OUT_1,
+    LOCAL_API_DATA_OUT_2,
+    EXPECTED_VALUE_1,
+):
+    _fixture.update(_DEFAULT_VISIBILITY_FIELDS)
