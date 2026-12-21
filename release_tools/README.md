@@ -44,20 +44,26 @@ The `release_tools/` directory provides release utilities for `purpleair_data_lo
 
 ## Managed File Touchpoints
 
-When running `release.sh` in `purpleair_data_logger`, the following files are synchronized:
+When running `release.sh` in `purpleair_data_logger`, version strings are synchronized across tracked package, native, and documentation manifests, including:
 
-1. `setup.cfg` &mdash; Python package distribution version (`version = <VER>`)
-2. `sphinx_docs_build/source/conf.py` &mdash; Sphinx documentation release variable (`release = "v<VER>"`)
-3. `README.rst` &mdash; Documentation badges and release references
+1. `setup.cfg` &mdash; Python package distribution version (`version = <VER>`, configured as `version_source`)
+2. `purpleair_data_logger/__init__.py` &mdash; Runtime Python `__version__`
+3. `CMakeLists.txt` &mdash; Native C++17 project version
+4. `bindings/javascript/package.json` &amp; `package-lock.json` &mdash; npm package version
+5. `bindings/csharp/PurpleAirDataLogger.csproj` &mdash; NuGet package version
+6. `sphinx_docs_build/source/conf.py` &mdash; Sphinx documentation release variable (`release = "v<VER>"`)
+7. `README.rst` &mdash; Documentation badges and release references
 
 ### Excluded Files
 
-The following files are intentionally excluded from version bump scripts:
-- `CHANGELOG.md` &mdash; Generated and maintained by `auto_change_log.md`
+The following files are intentionally excluded from version bump scripts (see `release_tools/release_config.json`):
+- `CHANGELOG.md` &mdash; Generated and maintained by `.github/workflows/auto_change_log.yml`
 - `docs/**` &mdash; Built documentation deployment artifacts
 - `sphinx_docs_build/landing/**` &mdash; Landing page and version matrix
+- `.github/workflows/**` and `tools/prepare_purpleair_api_source.py` &mdash; External `purpleair_api` pins
 - `tests/**` &mdash; Test suite files
-- Matter-specific modules and dependencies
+- `sphinx_docs_build/source/Requirements.rst` &mdash; Requirements specification
+- Matter-specific modules and docs (`PurpleAirMatterDataLogger.py`, `PurpleAirMatterDataLoggerConstants.py`, `PurpleAirMatterDataLogger.rst`)
 
 ---
 
@@ -65,20 +71,22 @@ The following files are intentionally excluded from version bump scripts:
 
 1. **Create a release branch or worktree**:
    ```bash
-   git checkout -b chore/bump-v1.6.0
+   git checkout -b chore/bump-v2026.12.20
    ```
 2. **Execute version bump with verification**:
    ```bash
-   ./release_tools/release.sh --verify 1.6.0
+   ./release_tools/release.sh --verify 2026.12.20
    ```
 3. **Inspect the git status and diff**:
    ```bash
+   git status
    git diff
    ```
-4. **Commit and push**:
+4. **Stage modified files, commit, and push**:
    ```bash
-   git commit -am "chore: bump version to 1.6.0"
-   git push -u origin chore/bump-v1.6.0
+   git add <modified-files>
+   git commit -m "chore: bump version to 2026.12.20"
+   git push -u origin chore/bump-v2026.12.20
    ```
 5. **Open Pull Request**:
    - Open a PR targeting `main`.
