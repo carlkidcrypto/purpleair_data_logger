@@ -14,6 +14,15 @@ from .purpleair_data_logger_swig import CliRunner, StringVector
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Dispatch CLI arguments to the GUI, shortcut installer, or C++17 CliRunner.
+
+    Args:
+        argv: Optional sequence of command-line arguments (excluding the program name).
+            Defaults to ``sys.argv[1:]`` when ``None``.
+
+    Returns:
+        Process exit code (``0`` on success, non-zero on error).
+    """
     args = list(sys.argv[1:] if argv is None else argv)
 
     if args and args[0] == "gui":
@@ -31,6 +40,15 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def main_gui(argv: Sequence[str] | None = None) -> int:
+    """Launch the cross-platform PurpleAir Data Logger Studio GUI.
+
+    Args:
+        argv: Optional sequence of GUI command-line arguments (excluding the program name).
+            Defaults to ``sys.argv[1:]`` when ``None``.
+
+    Returns:
+        Process exit code returned by :func:`purpleair_data_logger.gui.main`.
+    """
     from .gui import main as gui_main
 
     args = list(sys.argv[1:] if argv is None else argv)
