@@ -81,6 +81,7 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
     server: StudioHttpServer
 
     def log_message(self, format: str, *args: Any) -> None:  # noqa: A002
+        """Suppress default stderr HTTP request logging for the embedded Studio server."""
         return
 
     def _send_json(self, payload: Any, status: int = HTTPStatus.OK) -> None:
@@ -116,6 +117,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
         self.wfile.write(content)
 
     def do_GET(self) -> None:  # noqa: N802
+        """Handle Studio HTTP GET requests for JSON API endpoints and static assets.
+
+        Serves ``/api/status``, ``/api/locale``, ``/api/config``, ``/api/version``,
+        ``/api/schema``, ``/api/template``, and ``/api/inspect``, falling back to
+        bundled static assets for all other paths.
+        """
         clean_url = sanitize_text(self.path)
         parsed = urllib.parse.urlparse(clean_url)
         qs = urllib.parse.parse_qs(parsed.query)
@@ -189,6 +196,12 @@ class StudioRequestHandler(BaseHTTPRequestHandler):
             )
 
     def do_POST(self) -> None:  # noqa: N802
+        """Handle Studio HTTP POST requests delegating mutations and runs to the CLI bridge.
+
+        Supports ``/api/config``, ``/api/validate``, ``/api/probe``, ``/api/request``,
+        ``/api/set``, ``/api/run/start``, ``/api/run/stop``, ``/api/run/once``, and
+        ``/api/locale``, returning HTTP 404 for unknown endpoints and HTTP 400 on error.
+        """
         clean_url = sanitize_text(self.path)
         parsed = urllib.parse.urlparse(clean_url)
         bridge = self.server.bridge

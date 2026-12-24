@@ -34,6 +34,19 @@ CLI_SUBCOMMANDS = {
 
 
 def main(argv: Sequence[str] | None = None) -> int:
+    """Route desktop bundle arguments to the Studio GUI or C++17 CLI runner.
+
+    Filters macOS Finder ``-psn_*`` process serial arguments, launches the GUI
+    when invoked with no arguments or ``gui``, and dispatches ``cli`` or any
+    subcommand in :data:`CLI_SUBCOMMANDS` to :func:`purpleair_data_logger.cli.main`.
+
+    Args:
+        argv: Optional sequence of command-line arguments (excluding the program name).
+            Defaults to ``sys.argv[1:]`` when ``None``.
+
+    Returns:
+        Process exit code returned by the dispatched GUI or CLI entry point.
+    """
     args = list(sys.argv[1:] if argv is None else argv)
 
     args = [a for a in args if not a.startswith("-psn_")]
