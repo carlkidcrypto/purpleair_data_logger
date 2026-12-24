@@ -22,7 +22,7 @@ jobs:
   publish-go:
     permissions:
       contents: read
-    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_go_publish.yml@e3c8f17974d590acbc50a16212b2837510ea45ef
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_go_publish.yml@15a01813136d3b32f1bbfc61e642c3c9d29adf6c
     with:
       go-subdir: 'bindings/go'
       archive-name: 'purpleair_data_logger-go.tar.gz'
