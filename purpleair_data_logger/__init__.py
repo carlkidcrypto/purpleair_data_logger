@@ -58,12 +58,15 @@ except ImportError:  # pragma: no cover
     _HAS_NATIVE_SWIG = False
 
     def version() -> str:
+        """Return the package version string in pure-Python fallback mode."""
         return __version__
 
     def purpleair_api_target_version() -> str:
+        """Return the targeted purpleair_api CalSemVer baseline version string."""
         return "2026.12.19"
 
     def build_info() -> str:
+        """Return a build summary string when the native SWIG extension is unavailable."""
         return f"purpleair_data_logger {__version__} (pure-python fallback)"
 
 
