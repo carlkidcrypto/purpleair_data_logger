@@ -156,6 +156,7 @@ class CliSubprocessBridge:
             pass
 
     def cli_base_command(self) -> list[str]:
+        """Return the resolved base CLI argv prefix used for subprocess calls."""
         return resolve_cli_command(self._cli_override)
 
     @staticmethod
@@ -224,16 +225,23 @@ class CliSubprocessBridge:
     # --- JSON Configuration File Access ---
 
     def load_config_text(self) -> str:
+        """Read and sanitize the raw JSON configuration file from disk."""
         with open(self.config_path, encoding="utf-8") as fh:
             return sanitize_text(fh.read())
 
     def load_config_dict(self) -> dict[str, Any]:
+        """Parse the JSON configuration file and return its root object.
+
+        Raises:
+            ValueError: If the parsed JSON root value is not a dictionary.
+        """
         data = json.loads(self.load_config_text())
         if not isinstance(data, dict):
             raise ValueError("Root JSON configuration must be an object")
         return data
 
     def save_config_text(self, raw_json: str) -> dict[str, Any]:
+        """Atomically format and persist raw JSON configuration text, then validate it."""
         clean_input = sanitize_text(raw_json)
         parsed = json.loads(clean_input)
         formatted = sanitize_text(json.dumps(parsed, indent=2) + "\n")
@@ -246,22 +254,27 @@ class CliSubprocessBridge:
         return self.validate()
 
     def save_config_dict(self, config_obj: dict[str, Any]) -> dict[str, Any]:
+        """Serialize a configuration dictionary to JSON, save it, and validate it."""
         return self.save_config_text(json.dumps(config_obj, indent=2))
 
     # --- One-Shot CLI Operations ---
 
     def version_info(self) -> dict[str, Any]:
+        """Execute ``version --json`` and return the CLI version metadata payload."""
         return self._exec_cli(["version", "--json"])
 
     def schema(self) -> dict[str, Any]:
+        """Execute ``schema`` and return the configuration JSON Schema output."""
         return self._exec_cli(["schema"])
 
     def init_config_template(self, template_name: str = "demo") -> dict[str, Any]:
+        """Generate a starter configuration JSON template via ``init-config``."""
         return self._exec_cli(
             ["init-config", "--template", sanitize_text(template_name)]
         )
 
     def validate(self, config_text: str | None = None) -> dict[str, Any]:
+        """Validate either an in-memory JSON string or the saved configuration file."""
         if config_text is not None:
             return self._exec_cli(
                 ["validate", "--config-string", sanitize_text(config_text), "--json"]
@@ -269,6 +282,7 @@ class CliSubprocessBridge:
         return self._exec_cli(["validate", "--config", str(self.config_path), "--json"])
 
     def probe(self, dut_name: str = "") -> dict[str, Any]:
+        """Probe all configured sensor targets or a single named target via ``probe``."""
         args = ["probe", "--config", str(self.config_path), "--json"]
         clean_dut = sanitize_text(dut_name).strip()
         if clean_dut:
@@ -283,6 +297,7 @@ class CliSubprocessBridge:
         max_repeaters: int = 10,
         record: bool = False,
     ) -> dict[str, Any]:
+        """Execute an ad-hoc CLI ``request`` against a configured target and ingest any batch."""
         args = [
             "request",
             "--config",
@@ -316,6 +331,7 @@ class CliSubprocessBridge:
         value: str,
         record: bool = False,
     ) -> dict[str, Any]:
+        """Execute a CLI ``set`` write operation on a configured target and ingest any batch."""
         clean_type = sanitize_text(set_type).strip() or "s"
         args = [
             "set",
@@ -341,6 +357,7 @@ class CliSubprocessBridge:
         return res
 
     def run_once(self) -> dict[str, Any]:
+        """Run a single polling cycle via ``run --once --json`` and update cached stats."""
         res = self._exec_cli(
             ["run", "--config", str(self.config_path), "--once", "--json"], timeout=60.0
         )
@@ -360,6 +377,7 @@ class CliSubprocessBridge:
         dut: str = "",
         metric: str = "",
     ) -> dict[str, Any]:
+        """Query recent persisted sink rows via ``inspect --json`` with optional filters."""
         args = [
             "inspect",
             "--config",
@@ -379,10 +397,12 @@ class CliSubprocessBridge:
     # --- Streaming Background CLI `run --json` Process Management ---
 
     def is_running(self) -> bool:
+        """Return True if the background streaming CLI ``run`` subprocess is active."""
         with self._lock:
             return self._run_proc is not None and self._run_proc.poll() is None
 
     def start_run(self) -> dict[str, Any]:
+        """Start the background streaming ``run --json`` subprocess if not already running."""
         with self._lock:
             if self._run_proc is not None and self._run_proc.poll() is None:
                 return {"ok": True, "already_running": True, "pid": self._run_proc.pid}
@@ -427,6 +447,7 @@ class CliSubprocessBridge:
             return {"ok": True, "pid": proc.pid, "audit": audit}
 
     def stop_run(self, timeout: float = 8.0) -> dict[str, Any]:
+        """Gracefully stop the background ``run`` subprocess, killing it if ``timeout`` elapses."""
         with self._lock:
             proc = self._run_proc
         if proc is None:
