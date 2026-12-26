@@ -17,7 +17,7 @@
   },
   "scripts": {
     "install": "node -e \"\"",
-    "prepare-deps": "python3 ../../tools/prepare_sqlite3_amalgamation.py && python3 ../../tools/prepare_purpleair_api_source.py && python3 ../../tools/generate_swig_bindings.py --languages javascript --out-dir ./generated",
+    "prepare-deps": "python3 ../../tools/prepare_sqlite3_amalgamation.py --output-dir ../../third_party/sqlite3 && python3 ../../tools/prepare_purpleair_api_source.py && python3 ../../tools/generate_swig_bindings.py --languages javascript --out-dir ./generated",
     "build": "npm run prepare-deps && npx node-gyp rebuild && python3 ../../tools/bundle_native_package.py build/Release/purpleair_data_logger.node",
     "test": "node -e \"console.log('purpleair-data-logger N-API package structure valid')\""
   },

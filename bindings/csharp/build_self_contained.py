@@ -31,7 +31,9 @@ def _current_rid() -> str:
 
 
 def main() -> int:
-    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation()
+    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation(
+        REPO_ROOT / "third_party" / "sqlite3"
+    )
     prepare_purpleair_api_source.ensure_purpleair_api_source()
     rc = generate_swig_bindings.main(
         ["--languages", "csharp", "--out-dir", str(CSHARP_DIR / "generated")]

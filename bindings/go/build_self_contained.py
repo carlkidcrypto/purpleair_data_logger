@@ -19,7 +19,9 @@ import prepare_sqlite3_amalgamation  # noqa: E402
 
 
 def main() -> int:
-    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation()
+    prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation(
+        REPO_ROOT / "third_party" / "sqlite3"
+    )
     prepare_purpleair_api_source.ensure_purpleair_api_source()
     rc = generate_swig_bindings.main(
         ["--languages", "go", "--out-dir", str(GO_DIR / "generated")]
