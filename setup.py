@@ -65,7 +65,9 @@ def _configure_extension() -> list[Extension]:
     if not _has_swig():
         return []
 
-    sqlite_dir = prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation(ROOT)
+    sqlite_dir = prepare_sqlite3_amalgamation.ensure_sqlite3_amalgamation(
+        ROOT / "third_party" / "sqlite3"
+    )
     sources = [
         "src/purpleair_data_logger_wrap.cxx",
         "src/version.cpp",
