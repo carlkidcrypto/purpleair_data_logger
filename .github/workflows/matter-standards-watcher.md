@@ -29,8 +29,8 @@ safe-outputs:
       - sphinx_docs_build/source/**
 
 imports:
-  - carlkidcrypto/shared-workflows/shared/matter-standards-watcher-core.md@8253c5e0523d24977a78b9686525c50c2259d05c
-  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@8253c5e0523d24977a78b9686525c50c2259d05c
+  - carlkidcrypto/shared-workflows/shared/matter-standards-watcher-core.md@e81b0e5715f292f1345242a415aa4da1e4a95899
+  - carlkidcrypto/shared-workflows/shared/pr-preflight-checklist.md@e81b0e5715f292f1345242a415aa4da1e4a95899
 ---
 
 ## Review scope
