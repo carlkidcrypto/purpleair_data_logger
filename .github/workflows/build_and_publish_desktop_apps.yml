@@ -28,247 +28,65 @@ permissions:
   contents: read
 
 jobs:
-  verify-syntax:
-    permissions:
-      contents: read
-    uses: ./.github/workflows/verify_syntax.yml
-
-  check-source-changes:
-    needs: verify-syntax
-    runs-on: ubuntu-latest
-    outputs:
-      run_job: ${{ steps.changed-files.outputs.any_changed }}
-    steps:
-      - name: Checkout Sourcecode
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          fetch-depth: 0
-
-      - name: Check for changes in desktop application files
-        id: changed-files
-        uses: carlkidcrypto/shared-workflows/actions/check-source-changes@15a01813136d3b32f1bbfc61e642c3c9d29adf6c
-        with:
-          files: |
-            include/**
-            src/**
-            interface/**
-            purpleair_data_logger/**
-            configs/**
-            tools/**
-            pyproject.toml
-            setup.cfg
-            setup.py
-            .github/workflows/build_and_publish_desktop_apps.yml
-
-  package-desktop-apps:
-    name: Package Desktop App (${{ matrix.os }})
-    needs: [verify-syntax, check-source-changes]
-    if: >-
-      (github.event_name == 'release' && (github.event.action == 'published' || (github.event.action == 'created' && github.event.release.draft == true))) ||
-      (github.event_name != 'release' && (needs.check-source-changes.outputs.run_job == 'true' || github.event_name == 'workflow_dispatch'))
-    runs-on: ${{ matrix.os }}
-    permissions:
-      contents: read
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
-    steps:
-      - name: Checkout purpleair_data_logger
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      - name: Checkout purpleair_api C++17 base layer (v2026.12.19)
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-        with:
-          repository: carlkidcrypto/purpleair_api
-          ref: v2026.12.19
-          path: third_party/purpleair_api
-
-      - name: Set up Python 3.13
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
-        with:
-          python-version: '3.13'
-
-      - name: Provision embedded SQLite3 amalgamation
-        run: python tools/prepare_sqlite3_amalgamation.py
-
-      - name: Install system dependencies
-        uses: carlkidcrypto/os-specific-runner@a1c2826bec47cd09d54cd4991735843fb9ce3d74 # v2026.12.10-beta.0
-        with:
-          linux: |
-            sudo apt-get update
-            sudo apt-get install -y build-essential swig pkg-config patchelf \
-              libcurl4-openssl-dev python3-tk rpm curl
-          macos: |
-            brew install swig pkg-config
-          windows: |
-            choco install swig innosetup -y
-
-      - name: Build C++ extension and package standalone desktop app
-        uses: carlkidcrypto/os-specific-runner@a1c2826bec47cd09d54cd4991735843fb9ce3d74 # v2026.12.10-beta.0
-        with:
-          linux: |
-            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python)
-            python setup.py build_ext --inplace
-            python tools/package_desktop_app.py --platform linux
-          macos: |
-            python -m pip install --upgrade pip setuptools wheel pyinstaller && (python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python)
-            python setup.py build_ext --inplace
-            python tools/package_desktop_app.py --platform macos
-          windows: |
-            $ErrorActionPreference = 'Stop'
-            python -m pip install --upgrade pip setuptools wheel pyinstaller
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            $ErrorActionPreference = 'Continue'
-            python -m pip install "purpleair_api>=2026.12.19"
-            if ($LASTEXITCODE -ne 0) {
-              $ErrorActionPreference = 'Stop'
-              python -m pip install ./third_party/purpleair_api/python
-              if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            }
-            $ErrorActionPreference = 'Stop'
-            python setup.py build_ext --inplace
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-            python tools/package_desktop_app.py --platform windows
-            if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-
-      - name: Upload desktop artifacts to workflow run
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: desktop-dist-${{ matrix.os }}
-          path: |
-            dist/*.exe
-            dist/*.msix
-            dist/*.dmg
-            dist/*.zip
-            dist/*.deb
-            dist/*.rpm
-            dist/*.tar.gz
-
-  publish-release-assets:
-    name: Publish Desktop Assets to GitHub Release
-    needs: [verify-syntax, package-desktop-apps]
-    if: >-
-      (github.event_name == 'release' && (github.event.action == 'published' || (github.event.action == 'created' && github.event.release.draft == true))) ||
-      github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+  desktop-publish:
     permissions:
       contents: write
       id-token: write
       attestations: write
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
-
-      - name: Download all desktop artifacts
-        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
-        with:
-          pattern: desktop-dist-*
-          path: all-desktop-dist
-          merge-multiple: true
-
-      - name: Generate SHA256 checksums and optional GPG signature
-        shell: bash
-        env:
-          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
-          GPG_PASSPHRASE: ${{ secrets.GPG_PASSPHRASE }}
-        run: |
-          set -euo pipefail
-          cd all-desktop-dist
-          shopt -s nullglob
-          FILES=(*.exe *.dmg *.deb *.rpm *.zip *.tar.gz)
-          if [ ${#FILES[@]} -eq 0 ]; then
-            echo "::error::No desktop artifacts found to checksum."
-            exit 1
-          fi
-          sha256sum "${FILES[@]}" > SHA256SUMS.txt
-          cat SHA256SUMS.txt
-
-          if [ -n "${GPG_PRIVATE_KEY:-}" ]; then
-            echo "GPG_PRIVATE_KEY detected; signing SHA256SUMS.txt..."
-            printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
-            if [ -n "${GPG_PASSPHRASE:-}" ]; then
-              printf '%s' "$GPG_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 --armor --detach-sign --output SHA256SUMS.txt.asc SHA256SUMS.txt
-            else
-              gpg --batch --yes --armor --detach-sign --output SHA256SUMS.txt.asc SHA256SUMS.txt
-            fi
-          else
-            echo "GPG_PRIVATE_KEY secret not set; skipping detached GPG signature."
-          fi
-
-      - name: Attest build provenance for desktop artifacts
-        uses: actions/attest-build-provenance@v4
-        with:
-          subject-path: |
-            all-desktop-dist/*.exe
-            all-desktop-dist/*.dmg
-            all-desktop-dist/*.deb
-            all-desktop-dist/*.rpm
-            all-desktop-dist/*.zip
-            all-desktop-dist/*.tar.gz
-            all-desktop-dist/SHA256SUMS.txt
-
-      - name: Publish all desktop assets to GitHub Release
-        shell: bash
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          TARGET_TAG="${{ github.event.release.tag_name || github.event.inputs.release_tag }}"
-          if [ -z "$TARGET_TAG" ] && [ "${{ github.event_name }}" = "release" ]; then
-            TARGET_TAG="${{ github.ref_name }}"
-          fi
-          if [ -z "$TARGET_TAG" ]; then
-            echo "Target release tag not specified; skipping GitHub Release asset upload."
-            exit 0
-          fi
-
-          echo "Target Release Tag: ${TARGET_TAG}"
-          echo "Target Repository: ${{ github.repository }}"
-          if ! gh release view "${TARGET_TAG}" --repo "${{ github.repository }}"; then
-            echo "::error::GitHub Release ${TARGET_TAG} not found in repository ${{ github.repository }}."
-            exit 1
-          fi
-
-          shopt -s nullglob
-          ASSETS=(
-            all-desktop-dist/*.exe
-            all-desktop-dist/*.msix
-            all-desktop-dist/*.dmg
-            all-desktop-dist/*.deb
-            all-desktop-dist/*.rpm
-            all-desktop-dist/*.zip
-            all-desktop-dist/*.tar.gz
-            all-desktop-dist/SHA256SUMS.txt
-            all-desktop-dist/SHA256SUMS.txt.asc
-          )
-
-          if [ ${#ASSETS[@]} -eq 0 ]; then
-            echo "::error::No desktop artifacts found to upload in all-desktop-dist/"
-            exit 1
-          fi
-
-          IS_IMMUTABLE=$(gh api "repos/${{ github.repository }}/releases/tags/$TARGET_TAG" --jq '.immutable // false' 2>/dev/null || echo "false")
-          if [ "$IS_IMMUTABLE" = "true" ]; then
-            echo "::warning::Release ${TARGET_TAG} is immutable. Skipping gh release upload; artifacts remain attached to the workflow run."
-            exit 0
-          fi
-
-          for asset in "${ASSETS[@]}"; do
-            echo "Uploading asset: ${asset} to release ${TARGET_TAG} ..."
-            uploaded=0
-            for attempt in 1 2 3; do
-              if gh release upload "${TARGET_TAG}" "${asset}" --repo "${{ github.repository }}" --clobber; then
-                uploaded=1
-                break
-              fi
-              echo "Upload failed for ${asset} (attempt ${attempt}/3). Retrying in 5s..."
-              sleep 5
-            done
-            if [ "$uploaded" -ne 1 ]; then
-              echo "::error::Failed to upload ${asset} after 3 attempts."
-              exit 1
-            fi
-          done
-          echo "All desktop release assets published successfully to ${TARGET_TAG}."
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_desktop_publish.yml@e81b0e5715f292f1345242a415aa4da1e4a95899
+    with:
+      app-name: 'PurpleAirDataLogger'
+      package-name: 'purpleair_data_logger'
+      python-version: '3.13'
+      extra-checkout-repo: 'carlkidcrypto/purpleair_api'
+      extra-checkout-ref: 'v2026.12.19'
+      extra-checkout-path: 'third_party/purpleair_api'
+      msix-identity-name: ${{ vars.MSIX_IDENTITY_NAME }}
+      msix-publisher: ${{ vars.MSIX_PUBLISHER }}
+      msix-publisher-display-name: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+      release-tag: ${{ inputs.release_tag }}
+      changed-files: |
+        include/**
+        src/**
+        interface/**
+        purpleair_data_logger/**
+        configs/**
+        tools/**
+        pyproject.toml
+        setup.cfg
+        setup.py
+        .github/workflows/build_and_publish_desktop_apps.yml
+      linux-deps-command: |
+        sudo apt-get update
+        sudo apt-get install -y build-essential swig pkg-config patchelf \
+          libcurl4-openssl-dev python3-tk rpm curl
+      macos-deps-command: 'brew install swig pkg-config'
+      linux-build-command: |
+        python -m pip install --upgrade pip setuptools wheel pyinstaller
+        python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python
+        python setup.py build_ext --inplace
+        python tools/package_desktop_app.py --platform linux
+      macos-build-command: |
+        python -m pip install --upgrade pip setuptools wheel pyinstaller
+        python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python
+        python setup.py build_ext --inplace
+        python tools/package_desktop_app.py --platform macos
+      windows-build-command: |
+        $ErrorActionPreference = 'Stop'
+        python -m pip install --upgrade pip setuptools wheel pyinstaller
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        $ErrorActionPreference = 'Continue'
+        python -m pip install "purpleair_api>=2026.12.19"
+        if ($LASTEXITCODE -ne 0) {
+          $ErrorActionPreference = 'Stop'
+          python -m pip install ./third_party/purpleair_api/python
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        }
+        $ErrorActionPreference = 'Stop'
+        python setup.py build_ext --inplace
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+        python tools/package_desktop_app.py --platform windows
+        if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    secrets:
+      gpg-private-key: ${{ secrets.GPG_PRIVATE_KEY }}
+      gpg-passphrase: ${{ secrets.GPG_PASSPHRASE }}
