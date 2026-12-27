@@ -1,5 +1,5 @@
 ---
-# POC workflow: compile and execute the C++17 GoogleTest suite with
+# Compile and execute the C++17 GoogleTest suite with
 # AddressSanitizer (ASan) and UndefinedBehaviorSanitizer (UBSan).
 # Tracks https://github.com/carlkidcrypto/purpleair_data_logger/issues/677
 name: C++ Sanitizer Tests (ASan + UBSan)
@@ -26,47 +26,12 @@ permissions:
 
 jobs:
   asan-ubsan-cpp-tests:
-    name: C++ Tests (ASan + UBSan / ubuntu-latest)
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - name: Checkout source
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v5
-
-      - name: Install build & test dependencies
-        run: |
-          set -euo pipefail
-          sudo apt-get update
-          sudo apt-get install -y \
-            build-essential \
-            curl \
-            libcurl4-openssl-dev \
-            libgtest-dev \
-            libpq-dev \
-            meson \
-            ninja-build \
-            pkg-config
-          python3 tools/prepare_purpleair_api_source.py
-          python3 tools/prepare_sqlite3_amalgamation.py
-
-      - name: Configure Meson with ASan + UBSan
-        run: |
-          meson setup build-asan . \
-            -Db_sanitize=address,undefined \
-            -Db_coverage=false \
-            -Dbuildtype=debugoptimized
-
-      - name: Build C++ test suite with ASan + UBSan
-        run: |
-          ninja -C build-asan
-
-      - name: Run C++ test suite under ASan + UBSan
-        env:
-          ASAN_OPTIONS: >-
-            detect_leaks=1:strict_string_checks=1:detect_stack_use_after_return=1:halt_on_error=1:abort_on_error=0
-          UBSAN_OPTIONS: >-
-            print_stacktrace=1:halt_on_error=1
-          LSAN_OPTIONS: >-
-            suppressions=${{ github.workspace }}/cpp_tests/lsan.supp
-        run: |
-          meson test -C build-asan --print-errorlogs
+    permissions:
+      contents: read
+    uses: carlkidcrypto/shared-workflows/.github/workflows/reusable_tests_cpp_asan.yml@e81b0e5715f292f1345242a415aa4da1e4a95899
+    with:
+      timeout-minutes: 30
+      apt-packages: 'build-essential curl libcurl4-openssl-dev libgtest-dev libpq-dev meson ninja-build pkg-config'
+      pre-build-command: |
+        python3 tools/prepare_purpleair_api_source.py
+        python3 tools/prepare_sqlite3_amalgamation.py
