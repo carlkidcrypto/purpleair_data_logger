@@ -187,3 +187,77 @@ def test_appx_manifest_and_build_msix_package(tmp_path: Path, monkeypatch) -> No
     assert msix_path is not None
     assert msix_path.name == "PurpleAirDataLogger-Windows-x64.msix"
     assert msix_path.is_file()
+
+
+def test_shared_workflows_loader_retries_transient_http_503(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import urllib.error
+
+    from tools import _shared_workflows_loader as loader
+
+    attempts: list[int] = []
+    sleeps: list[float] = []
+
+    class _FakeResp:
+        def __enter__(self) -> _FakeResp:
+            return self
+
+        def __exit__(self, *_args: object) -> None:
+            return None
+
+        def read(self) -> bytes:
+            return b"VALUE = 42\n"
+
+    def fake_urlopen(req, timeout=30.0):
+        attempts.append(1)
+        if len(attempts) < 3:
+            raise urllib.error.HTTPError(
+                req.full_url, 503, "Backend.max_conn reached", {}, None
+            )
+        return _FakeResp()
+
+    monkeypatch.setattr(loader.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(loader.time, "sleep", sleeps.append)
+    monkeypatch.setattr(loader.tempfile, "gettempdir", lambda: str(tmp_path / "cache"))
+
+    isolated_root = tmp_path / "repo"
+    isolated_root.mkdir()
+
+    script_path = loader.resolve_shared_script(
+        "dummy_script.py", ref="deadbeef", root_dir=isolated_root
+    )
+    assert script_path.is_file()
+    assert script_path.read_text(encoding="utf-8") == "VALUE = 42\n"
+    assert len(attempts) == 3
+    assert sleeps == [1.0, 2.0]
+
+
+def test_shared_workflows_loader_does_not_retry_http_404(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import urllib.error
+
+    from tools import _shared_workflows_loader as loader
+
+    attempts: list[int] = []
+    sleeps: list[float] = []
+
+    def fake_urlopen(req, timeout=30.0):
+        attempts.append(1)
+        raise urllib.error.HTTPError(req.full_url, 404, "Not Found", {}, None)
+
+    monkeypatch.setattr(loader.urllib.request, "urlopen", fake_urlopen)
+    monkeypatch.setattr(loader.time, "sleep", sleeps.append)
+    monkeypatch.setattr(loader.tempfile, "gettempdir", lambda: str(tmp_path / "cache"))
+
+    isolated_root = tmp_path / "repo"
+    isolated_root.mkdir()
+
+    with pytest.raises(urllib.error.HTTPError) as exc_info:
+        loader.resolve_shared_script(
+            "missing_script.py", ref="deadbeef", root_dir=isolated_root
+        )
+    assert exc_info.value.code == 404
+    assert len(attempts) == 1
+    assert sleeps == []
