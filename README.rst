@@ -648,3 +648,9 @@ Every GitHub Release publishes ``SHA256SUMS.txt``, GitHub SLSA Build Provenance 
    # 3. Verify GPG signature (when SHA256SUMS.txt.asc is present)
    gpg --verify SHA256SUMS.txt.asc SHA256SUMS.txt
 
+Star History
+------------
+
+.. image:: https://api.star-history.com/chart?repos=carlkidcrypto/purpleair_data_logger&type=date&legend=bottom-right
+   :alt: Star History Chart
+   :target: https://www.star-history.com/?repos=carlkidcrypto%2Fpurpleair_data_logger&type=date&legend=bottom-right
