@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
-project(purpleair_data_logger VERSION 2026.12.20 LANGUAGES C CXX)
-set(PURPLEAIR_DL_VERSION_STRING "2026.12.20")
+project(purpleair_data_logger VERSION 2026.12.29 LANGUAGES C CXX)
+set(PURPLEAIR_DL_VERSION_STRING "2026.12.29a0")
 
 set(CMAKE_C_STANDARD 11)
 set(CMAKE_CXX_STANDARD 17)
