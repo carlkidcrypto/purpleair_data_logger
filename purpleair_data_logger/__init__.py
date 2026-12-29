@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__version__ = "2026.12.20"
+__version__ = "2026.12.29a0"
 
 try:
     from .purpleair_data_logger_swig import (
