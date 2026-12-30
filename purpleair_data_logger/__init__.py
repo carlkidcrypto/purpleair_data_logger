@@ -63,7 +63,7 @@ except ImportError:  # pragma: no cover
 
     def purpleair_api_target_version() -> str:
         """Return the targeted purpleair_api CalSemVer baseline version string."""
-        return "2026.12.19"
+        return "2026.12.29a0"
 
     def build_info() -> str:
         """Return a build summary string when the native SWIG extension is unavailable."""
