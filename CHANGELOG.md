@@ -1,7 +1,44 @@
-Last Updated: 2026-12-21 03:44:56 UTC
+Last Updated: 2026-12-31 05:37:09 UTC
 
 # Changelog
 
+<a name="v2026.12.29a0"></a>
+## [v2026.12.29a0](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.12.20...v2026.12.29a0) (2026-12-30)
+
+### Changes
+
+#### Build System
+
+- build(deps): Bump prometheus-client ([#694](https://github.com/carlkidcrypto/purpleair_data_logger/issues/694))
+
+#### Code Refactoring
+
+- refactor(tools): delegate packaging scripts to shared-workflows[@e81b0e5](https://github.com/e81b0e5) ([#702](https://github.com/carlkidcrypto/purpleair_data_logger/issues/702))
+- refactor(tools): sync canonical prepare_sqlite3_amalgamation.py from shared-workflows[@8253c5e](https://github.com/8253c5e) ([#700](https://github.com/carlkidcrypto/purpleair_data_logger/issues/700))
+
+#### Documentation Updates
+
+- docs(readme): add Star History chart ([#704](https://github.com/carlkidcrypto/purpleair_data_logger/issues/704))
+- docs(iter-5): sync release_tools README with release_config.json and CalSemVer checklist ([#688](https://github.com/carlkidcrypto/purpleair_data_logger/issues/688))
+- docs(iter-4): fix RST code formatting in bindings README and coverage instructions in tests README ([#687](https://github.com/carlkidcrypto/purpleair_data_logger/issues/687))
+- docs(iter-3): document CliSubprocessBridge public methods ([#686](https://github.com/carlkidcrypto/purpleair_data_logger/issues/686))
+- docs(iter-2): add docstrings to desktop entry point and Studio HTTP handlers ([#683](https://github.com/carlkidcrypto/purpleair_data_logger/issues/683))
+- docs(iter-1): add missing docstrings to package fallback and CLI entry points ([#682](https://github.com/carlkidcrypto/purpleair_data_logger/issues/682))
+- docs: add versioned documentation for v2026.12.20 ([#681](https://github.com/carlkidcrypto/purpleair_data_logger/issues/681))
+
+#### Maintenance
+
+- chore(deps): bump upstream purpleair_api pin to v2026.12.29a0 ([#709](https://github.com/carlkidcrypto/purpleair_data_logger/issues/709))
+- chore(release): v2026.12.29a0 ([#708](https://github.com/carlkidcrypto/purpleair_data_logger/issues/708))
+- chore(ci): bump carlkidcrypto/shared-workflows to f28e00b87100 ([#703](https://github.com/carlkidcrypto/purpleair_data_logger/issues/703))
+- chore(ci): bump shared-workflows pins to e81b0e5 and DRY ASan + desktop publish workflows ([#699](https://github.com/carlkidcrypto/purpleair_data_logger/issues/699))
+- chore(ci): bump carlkidcrypto/shared-workflows to 15a01813136d ([#692](https://github.com/carlkidcrypto/purpleair_data_logger/issues/692))
+
+#### Updates
+
+- [changelog] Update CHANGELOG.md ([#680](https://github.com/carlkidcrypto/purpleair_data_logger/issues/680))
+
+---
 <a name="v2026.12.20"></a>
 ## [v2026.12.20](https://github.com/carlkidcrypto/purpleair_data_logger/compare/v2026.12.16b0...v2026.12.20) (2026-12-20)
 
