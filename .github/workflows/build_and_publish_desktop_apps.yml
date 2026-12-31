@@ -39,7 +39,7 @@ jobs:
       package-name: 'purpleair_data_logger'
       python-version: '3.13'
       extra-checkout-repo: 'carlkidcrypto/purpleair_api'
-      extra-checkout-ref: 'v2026.12.19'
+      extra-checkout-ref: 'v2026.12.29a0'
       extra-checkout-path: 'third_party/purpleair_api'
       msix-identity-name: ${{ vars.MSIX_IDENTITY_NAME }}
       msix-publisher: ${{ vars.MSIX_PUBLISHER }}
@@ -63,12 +63,12 @@ jobs:
       macos-deps-command: 'brew install swig pkg-config'
       linux-build-command: |
         python -m pip install --upgrade pip setuptools wheel pyinstaller
-        python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python
+        python -m pip install "purpleair_api>=2026.12.29a0" || python -m pip install ./third_party/purpleair_api/python
         python setup.py build_ext --inplace
         python tools/package_desktop_app.py --platform linux
       macos-build-command: |
         python -m pip install --upgrade pip setuptools wheel pyinstaller
-        python -m pip install "purpleair_api>=2026.12.19" || python -m pip install ./third_party/purpleair_api/python
+        python -m pip install "purpleair_api>=2026.12.29a0" || python -m pip install ./third_party/purpleair_api/python
         python setup.py build_ext --inplace
         python tools/package_desktop_app.py --platform macos
       windows-build-command: |
@@ -76,7 +76,7 @@ jobs:
         python -m pip install --upgrade pip setuptools wheel pyinstaller
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         $ErrorActionPreference = 'Continue'
-        python -m pip install "purpleair_api>=2026.12.19"
+        python -m pip install "purpleair_api>=2026.12.29a0"
         if ($LASTEXITCODE -ne 0) {
           $ErrorActionPreference = 'Stop'
           python -m pip install ./third_party/purpleair_api/python

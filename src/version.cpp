@@ -8,7 +8,7 @@ namespace purpleair_data_logger {
 
 namespace {
 constexpr char const* PROJECT_VERSION_STRING = "2026.12.29a0";
-constexpr char const* PURPLEAIR_API_TARGET_VERSION_STRING = "2026.12.19";
+constexpr char const* PURPLEAIR_API_TARGET_VERSION_STRING = "2026.12.29a0";
 
 bool is_non_zero_padded_digits(std::string const& s) {
    if (s.empty()) {
