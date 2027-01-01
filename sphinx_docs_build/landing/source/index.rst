@@ -1,14 +1,14 @@
 .. meta::
-   :description: Automated data collectors for PurpleAir sensors. Log real-time and historical air quality data into PostgreSQL, SQLite, CSV, Prometheus, and Matter.
-   :keywords: purple air data logger, purpleair data logger, purpleair_data_logger, padls, purpleair postgresql, purpleair prometheus, purpleair sqlite, purpleair csv, air quality logging, carlkidcrypto
+   :description: Automated C++17 and Python data collectors for PurpleAir sensors. Log real-time and historical air quality data into PostgreSQL, SQLite, CSV, JSONL, Loki, Prometheus, and Matter with SWIG bindings and Studio GUI.
+   :keywords: purple air data logger, purpleair data logger, purpleair_data_logger, padls, purpleair postgresql, purpleair prometheus, purpleair sqlite, purpleair csv, purpleair loki, purpleair jsonl, air quality logging, carlkidcrypto
    :author: Carlos (@carlkidcrypto)
    :property=og:title: PurpleAir Data Logger (PADLs) — Air Quality Data Collector
-   :property=og:description: Automated data loggers for PurpleAir sensors supporting SQLite, PostgreSQL, CSV, Prometheus metrics, and Matter.
+   :property=og:description: Automated C++17 and Python data loggers for PurpleAir sensors supporting SQLite, PostgreSQL, CSV, JSONL, Loki, Prometheus metrics, Matter, SWIG bindings, and Studio GUI.
    :property=og:type: website
    :property=og:url: https://carlkidcrypto.github.io/purpleair_data_logger/
    :name=twitter:card: summary
    :name=twitter:title: PurpleAir Data Logger (PADLs)
-   :name=twitter:description: Automated data loggers for PurpleAir sensors supporting PostgreSQL, SQLite, CSV, and Prometheus.
+   :name=twitter:description: Automated data loggers for PurpleAir sensors supporting PostgreSQL, SQLite, CSV, JSONL, Loki, Prometheus, and Matter.
 
 PurpleAir Data Logger Documentation
 ===================================
@@ -22,7 +22,9 @@ history accessible and queryable.
 Key Features
 ------------
 
-* **Multiple Storage Backends:** Seamlessly log data to PostgreSQL, SQLite, flat CSV files, or expose Prometheus metrics.
+* **Multiple Storage Backends:** Seamlessly log data to PostgreSQL, SQLite, flat CSV, newline-delimited JSONL, Grafana Loki, or expose Prometheus metrics.
+* **C++17 Engine & SWIG 4-Language Bindings:** Self-contained C++17 telemetry engine with SWIG bindings for Python, JavaScript/Node.js, C#/.NET, and Go.
+* **Unified CLI & Cross-Platform Studio GUI:** Drive telemetry workflows via ``purpleair-data-logger`` or launch the native Desktop (``tkinter.ttk``) and Browser Web Studio GUI (``purpleair-data-logger-gui``).
 * **Smart Home Integration:** Native export for Matter-enabled smart home systems.
 * **Continuous & Scheduled Logging:** Run as a persistent background daemon, containerized service, or cron job.
 * **Historical & Real-Time Sync:** Automatically backfill missed timestamps and poll the latest sensor data.
