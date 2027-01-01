@@ -1265,6 +1265,7 @@ class DesktopLoggerStudio:
     # --- Synchronization Helpers ---
 
     def reload_from_disk(self) -> None:
+        """Reload the JSON configuration file from disk and synchronize all UI widgets."""
         raw = self.bridge.load_config_text()
         self.config_doc = json.loads(raw)
         self.cfg_path_var.set(
@@ -1424,6 +1425,7 @@ class DesktopLoggerStudio:
     # --- Actions (Every action goes through CliSubprocessBridge!) ---
 
     def action_open_config(self) -> None:
+        """Prompt the user for a JSON configuration file and load it into the studio."""
         chosen = filedialog.askopenfilename(
             title=self.locale.t(
                 "dialogs.open_config_title",
@@ -1445,26 +1447,31 @@ class DesktopLoggerStudio:
             self.reload_from_disk()
 
     def action_save_all(self) -> None:
+        """Persist the in-memory configuration dictionary via the CLI bridge and reload."""
         res = self.bridge.save_config_dict(self.config_doc)
         self.reload_from_disk()
         self._update_audit_banner(res.get("audit"))
 
     def action_start_run(self) -> None:
+        """Start continuous telemetry logging via the CLI bridge and refresh live state."""
         res = self.bridge.start_run()
         self._update_audit_banner(res.get("audit"))
         self.refresh_live_state(reschedule=False)
 
     def action_stop_run(self) -> None:
+        """Stop any active continuous logging subprocess and refresh live state."""
         res = self.bridge.stop_run()
         self._update_audit_banner(res.get("audit"))
         self.refresh_live_state(reschedule=False)
 
     def action_run_once(self) -> None:
+        """Execute a single telemetry poll-and-flush cycle via the CLI bridge."""
         res = self.bridge.run_once()
         self._update_audit_banner(res.get("audit"))
         self.refresh_live_state(reschedule=False)
 
     def action_probe_all(self) -> None:
+        """Probe all enabled sensors via the CLI bridge and display results in the diagnostics tab."""
         res = self.bridge.probe()
         self._update_audit_banner(res.get("audit"))
         if res.get("data"):
@@ -1472,6 +1479,7 @@ class DesktopLoggerStudio:
             self._populate_request_results_from_probe(res["data"])
 
     def action_probe_selected_dut(self) -> None:
+        """Probe the currently selected sensor target and display returned samples."""
         dut_name = str(self.dut_vars["name"].get()).strip()
         res = self.bridge.probe(dut_name=dut_name)
         self._update_audit_banner(res.get("audit"))
@@ -1510,6 +1518,7 @@ class DesktopLoggerStudio:
         )
 
     def action_validate_saved(self) -> None:
+        """Validate the saved configuration file via the CLI bridge and update the status bar."""
         res = self.bridge.validate()
         self._update_audit_banner(res.get("audit"))
         rep = res.get("data") or {}
@@ -1535,6 +1544,7 @@ class DesktopLoggerStudio:
             )
 
     def action_add_dut(self) -> None:
+        """Append a new stub PurpleAir sensor entry to the configuration and save."""
         duts = self.config_doc.setdefault("duts", [])
         new_name = f"sensor-{len(duts) + 1}"
         duts.append(
@@ -1559,6 +1569,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_remove_dut(self) -> None:
+        """Remove the currently selected sensor target from the configuration and save."""
         duts = self.config_doc.get("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1567,6 +1578,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_apply_dut(self) -> None:
+        """Write edited sensor form fields back to the selected configuration entry and save."""
         duts = self.config_doc.setdefault("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1591,6 +1603,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_add_metric(self) -> None:
+        """Add a new metric definition to the currently selected sensor target and save."""
         duts = self.config_doc.get("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1607,6 +1620,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_remove_metric(self) -> None:
+        """Delete the selected metric row from the active sensor target and save."""
         duts = self.config_doc.get("duts", [])
         if not duts or self._selected_dut_index >= len(duts):
             return
@@ -1620,6 +1634,7 @@ class DesktopLoggerStudio:
             self.action_save_all()
 
     def action_execute_ezsnmp_request(self) -> None:
+        """Execute an ad-hoc sensor read or write request via the CLI bridge and populate results."""
         dut = self.req_dut_var.get().strip()
         op = self.req_op_var.get().strip()
         raw_oids = [x.strip() for x in self.req_oid_var.get().split(",") if x.strip()]
@@ -1691,6 +1706,7 @@ class DesktopLoggerStudio:
         )
 
     def action_apply_settings_tab(self) -> None:
+        """Apply logger, sink, theme, and locale settings from the Settings tab and save."""
         self.config_doc["queue_capacity"] = int(
             self.settings_vars["queue_depth"].get() or 4096
         )
@@ -1750,6 +1766,7 @@ class DesktopLoggerStudio:
         self.action_save_all()
 
     def action_inspect_sinks(self) -> None:
+        """Query recent telemetry rows from configured sinks via the CLI bridge and update the table."""
         res = self.bridge.inspect(
             limit=int(self.exp_limit_var.get() or 50),
             dut=self.exp_dut_var.get().strip(),
@@ -1777,6 +1794,7 @@ class DesktopLoggerStudio:
             )
 
     def action_load_template(self) -> None:
+        """Load the selected starter configuration template into the JSON editor."""
         res = self.bridge.init_config_template(self.tpl_var.get())
         self._update_audit_banner(res.get("audit"))
         if res["ok"] and res["stdout"].strip():
@@ -1791,6 +1809,7 @@ class DesktopLoggerStudio:
             )
 
     def action_validate_editor(self) -> None:
+        """Validate the current JSON editor contents via the CLI bridge without saving."""
         raw = self.json_editor.get("1.0", tk.END)
         res = self.bridge.validate(config_text=raw)
         self._update_audit_banner(res.get("audit"))
@@ -1815,6 +1834,7 @@ class DesktopLoggerStudio:
             )
 
     def action_save_editor_json(self) -> None:
+        """Save the JSON editor text to disk, validate it via the CLI bridge, and reload."""
         raw = self.json_editor.get("1.0", tk.END)
         try:
             res = self.bridge.save_config_text(raw)
@@ -1848,6 +1868,7 @@ class DesktopLoggerStudio:
             )
 
     def action_show_schema(self) -> None:
+        """Fetch the configuration JSON Schema via the CLI bridge and display it in a popup window."""
         res = self.bridge.schema()
         self._update_audit_banner(res.get("audit"))
         if res["ok"]:
@@ -2052,6 +2073,11 @@ class DesktopLoggerStudio:
             c.create_line(*coords, fill=color, width=2, smooth=False)
 
     def refresh_live_state(self, reschedule: bool = True) -> None:
+        """Poll the CLI bridge snapshot to update KPIs, live chart, CLI log, and audit trail.
+
+        Args:
+            reschedule: When ``True``, schedule the next periodic refresh callback via ``root.after``.
+        """
         snap = self.bridge.snapshot()
         st = snap["stats"]
         self.kpi_vars["state"].set("RUNNING" if snap["running"] else "IDLE")
@@ -2097,6 +2123,7 @@ class DesktopLoggerStudio:
             self._after_id = self.root.after(self.refresh_ms, self.refresh_live_state)
 
     def on_close(self) -> None:
+        """Cancel scheduled UI refreshes, stop any active logging run, and close the window."""
         if self._after_id is not None:
             try:
                 self.root.after_cancel(self._after_id)
