@@ -35,9 +35,7 @@ steps:
   - name: Pre-fetch and run docs audit
     run: |
       mkdir -p /tmp/gh-aw/agent
-      if [ -f ".github/scripts/audit_docs.py" ]; then
-        cp .github/scripts/audit_docs.py /tmp/gh-aw/agent/audit_docs.py
-      elif ! curl -fsSL --retry 5 --retry-delay 2 --retry-all-errors \
+      if ! curl -fsSL --connect-timeout 10 --max-time 30 --retry 3 --retry-delay 2 --retry-max-time 90 --retry-all-errors \
         "https://raw.githubusercontent.com/carlkidcrypto/shared-workflows/75599aad2a535029909b7e47909b9a53e7e028c3/scripts/audit_docs.py" \
         -o /tmp/gh-aw/agent/audit_docs.py; then
         rm -f /tmp/gh-aw/agent/audit_docs.py
@@ -45,7 +43,9 @@ steps:
       fi
       if [ -f /tmp/gh-aw/agent/audit_docs.py ]; then
         python3 /tmp/gh-aw/agent/audit_docs.py --source-dir purpleair_data_logger > /tmp/gh-aw/agent/docs_audit.txt 2>&1 || true
-        python3 -c "import importlib.util, pathlib; spec=importlib.util.spec_from_file_location('audit_docs','/tmp/gh-aw/agent/audit_docs.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); root=pathlib.Path('sphinx_docs_build/source'); [print(f'{f}:{ln}: {desc}') for f in sorted(root.rglob('*.rst')) if f.is_file() for ln,desc,_,_ in m.audit_file(f)]" >> /tmp/gh-aw/agent/docs_audit.txt 2>&1 || true
+        if [ -d "sphinx_docs_build/source" ]; then
+          python3 -c "import importlib.util, pathlib; spec=importlib.util.spec_from_file_location('audit_docs','/tmp/gh-aw/agent/audit_docs.py'); m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m); root=pathlib.Path('sphinx_docs_build/source'); [print(f'{f}:{ln}: {desc}') for f in sorted(root.rglob('*.rst')) if f.is_file() for ln,_,desc,_ in m.audit_file(f)]" >> /tmp/gh-aw/agent/docs_audit.txt 2>&1 || true
+        fi
       fi
 ---
 
@@ -98,5 +98,6 @@ PR body must include:
 
 ## Pre-Computed Audit
 
-- Read `/tmp/gh-aw/agent/docs_audit.txt` first (generated before the agent started) instead of curling external scripts.
-- If `/tmp/gh-aw/agent/audit_docs.py` is present, re-run `python3 /tmp/gh-aw/agent/audit_docs.py --source-dir purpleair_data_logger` (and check `sphinx_docs_build/source/**/*.rst` via `audit_file()`) locally after edits to verify zero regressions.
+- Read `/tmp/gh-aw/agent/docs_audit.txt` first (generated before the agent started). Never curl `raw.githubusercontent.com` or external URLs for `audit_docs.py` inside the sandbox.
+- If `/tmp/gh-aw/agent/audit_docs.py` is present, re-run `python3 /tmp/gh-aw/agent/audit_docs.py --source-dir purpleair_data_logger` and scan `sphinx_docs_build/source/**/*.rst` via `audit_file()` (unpacking `ln, _, desc, _`) locally after edits to verify zero regressions.
+- If `/tmp/gh-aw/agent/audit_docs.py` is unavailable (pre-fetch failed), do not attempt to download it; run targeted local validation on the modified files (RST/Sphinx syntax check, linter/formatter, or link/line-length check) instead.
