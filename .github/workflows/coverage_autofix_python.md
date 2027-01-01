@@ -30,6 +30,7 @@ model: sonnet
 network:
   allowed: [defaults, python]
 tools:
+  github: false
   edit:
   bash: true
 imports:
