@@ -17,3 +17,4 @@ purpleair_data_logger
    PurpleAirPSQLQueryStatements
    PurpleAirSQLiteDataLogger
    PurpleAirSQLiteQueryStatements
+   CLIAndGUI
