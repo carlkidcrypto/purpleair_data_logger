@@ -14,7 +14,7 @@ permissions:
   copilot-requests: write
 
 timeout-minutes: 30
-max-ai-credits: 40
+max-ai-credits: 60
 model: sonnet
 
 safe-outputs:
