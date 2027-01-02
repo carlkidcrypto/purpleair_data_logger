@@ -20,9 +20,9 @@ Shared data logger requirements
 **[GEN-003]** Each executable data logger module shall provide ``-h`` and
 ``--help`` options that print usage information without starting a polling loop.
 
-**[GEN-004]** The package initializer ``purpleair_data_logger/__init__.py`` shall
-remain free of executable-module imports so module invocation does not emit a
-duplicate-module ``RuntimeWarning``.
+**[GEN-004]** The package initializer ``purpleair_data_logger/__init__.py``
+shall remain free of executable-module imports so module invocation does not
+emit a duplicate-module ``RuntimeWarning``.
 
 **[GEN-005]** The common CLI parser shall provide these optional string options:
 
@@ -150,7 +150,8 @@ PostgreSQL data logger requirements
 CLI options.
 
 **[PSQL-002]** The PostgreSQL CLI shall accept ``-db_host`` with a default of
-``localhost``, ``-db_port`` with a default of ``5432``, and optional ``-db_pwd``.
+``localhost``, ``-db_port`` with a default of ``5432``, and optional
+``-db_pwd``.
 
 **[PSQL-003]** The PostgreSQL CLI shall support cloud single-sensor,
 multiple-sensor, and group-sensor configurations.
@@ -166,8 +167,8 @@ statements.
 **[PSQL-006]** The PostgreSQL logger shall store each normalized sensor record
 in all field-group tables and commit the transaction after the record is stored.
 
-**[PSQL-007]** Unix epoch values written to PostgreSQL timestamp columns shall be
-converted to UTC timestamps; ``None`` timestamp values shall remain ``None``.
+**[PSQL-007]** Unix epoch values written to PostgreSQL timestamp columns shall
+be converted to UTC timestamps; ``None`` timestamp values shall remain ``None``.
 
 **[PSQL-008]** The optional ``-db_drop_all_tables`` flag shall display a
 destructive-operation warning and require interactive confirmation before
@@ -177,8 +178,8 @@ dropping tables.
 logger shall run the drop statements, commit the transaction, and exit without
 starting the polling loop.
 
-**[PSQL-010]** When table deletion is declined with ``no``, the PostgreSQL logger
-shall exit without dropping tables or starting the polling loop.
+**[PSQL-010]** When table deletion is declined with ``no``, the PostgreSQL
+logger shall exit without dropping tables or starting the polling loop.
 
 Loki data logger requirements
 -----------------------------
@@ -186,8 +187,8 @@ Loki data logger requirements
 **[LOKI-001]** ``PurpleAirLokiDataLogger`` shall require the CLI option
 ``-loki_url``.
 
-**[LOKI-002]** The Loki CLI shall accept optional ``-loki_usr`` and ``-loki_pwd``
-options for HTTP Basic authentication.
+**[LOKI-002]** The Loki CLI shall accept optional ``-loki_usr`` and
+``-loki_pwd`` options for HTTP Basic authentication.
 
 **[LOKI-003]** The Loki logger shall support single-sensor, multiple-sensor,
 group-sensor, and local-network configurations.
@@ -196,8 +197,8 @@ group-sensor, and local-network configurations.
 ``sensor_ip_list`` before constructing ``PurpleAirLokiDataLogger``.
 
 **[LOKI-005]** The Loki logger shall send data to
-``<loki_url>/loki/api/v1/push`` and shall avoid adding a duplicate slash when the
-base URL ends in ``/``.
+``<loki_url>/loki/api/v1/push`` and shall avoid adding a duplicate slash when
+the base URL ends in ``/``.
 
 **[LOKI-006]** The Loki logger shall use a 10-second HTTP request timeout.
 
@@ -307,8 +308,8 @@ shall not alter route matching.
 by a shared lock, and updates shall preserve the dictionary object referenced by
 the HTTP server.
 
-**[MAT-022]** A failed sensor poll shall not remove that sensor's last-known-good
-reading from the HTTP API.
+**[MAT-022]** A failed sensor poll shall not remove that sensor's
+last-known-good reading from the HTTP API.
 
 **[MAT-023]** An individual cloud sensor polling or conversion exception shall
 be logged and isolated so polling can continue for other sensors.
@@ -328,8 +329,8 @@ number of retries (default 3) using exponential backoff before marking a
 request failed.
 
 **[MAT-028]** When a sensor request fails, the Matter logger shall serve cached
-readings marked with status ``stale`` during an offline grace period (default 600
-seconds).
+readings marked with status ``stale`` during an offline grace period (default
+600 seconds).
 
 **[MAT-029]** When a sensor exceeds the offline grace period without successful
 responses, the Matter logger shall report status ``offline`` with ``airQuality``
@@ -350,130 +351,152 @@ outages.
 Continuous integration and deployment requirements
 --------------------------------------------------
 
-**[CICD-001]** Every GitHub Actions workflow shall configure a workflow-level concurrency group
-named after the workflow file name (excluding the ``.yml`` extension).
+**[CICD-001]** Every GitHub Actions workflow shall configure a workflow-level
+concurrency group named after the workflow file name (excluding the ``.yml``
+extension).
 
 **[CICD-002]** Every GitHub Actions workflow concurrency configuration shall set
-``cancel-in-progress: true`` so that only one run of each workflow executes at a time.
+``cancel-in-progress: true`` so that only one run of each workflow executes at a
+time.
 
-**[CICD-003]** When new commits are pushed to an open pull request, any obsolete in-progress
-workflow runs for that workflow shall be cancelled immediately.
+**[CICD-003]** When new commits are pushed to an open pull request, any obsolete
+in-progress workflow runs for that workflow shall be cancelled immediately.
 
-**[CICD-004]** When new commits are pushed to the ``main`` branch, any obsolete in-progress
-workflow runs for that workflow shall be cancelled immediately.
+**[CICD-004]** When new commits are pushed to the ``main`` branch, any obsolete
+in-progress workflow runs for that workflow shall be cancelled immediately.
 
-**[CICD-005]** The documentation build system shall execute in a dedicated Python 3.14 runner
-environment (supporting dependencies requiring Python >=3.13, such as Sphinx 9.2+) for continuous
-documentation and versioned release builds.
+**[CICD-005]** The documentation build system shall execute in a dedicated
+Python 3.14 runner environment (supporting dependencies requiring Python >=3.13,
+such as Sphinx 9.2+) for continuous documentation and versioned release builds.
 
-**[CICD-006]** Distribution packaging actions (``build-distribution``) shall execute under Python
-3.14 to compile and validate sdist and wheel artifacts.
+**[CICD-006]** Distribution packaging actions (``build-distribution``) shall
+execute under Python 3.14 to compile and validate sdist and wheel artifacts.
 
-**[CICD-007]** CI workflow validation tooling (including workflow syntax validation via
-``verify_syntax.yml``) shall configure and execute in a dedicated Python 3.14 runner environment.
+**[CICD-007]** CI workflow validation tooling (including workflow syntax
+validation via ``verify_syntax.yml``) shall configure and execute in a dedicated
+Python 3.14 runner environment.
 
-**[CICD-008]** The package versioning and release automation shall follow SemVer-compliant
-Calendar Versioning (CalSemVer) using ``YYYY.M.D`` for stable releases and ``YYYY.M.DaN`` for
-pre-releases, omitting leading zeroes in date components to guarantee compatibility with PEP 440
-and SemVer 2.0.0.
+**[CICD-008]** The package versioning and release automation shall follow
+SemVer-compliant Calendar Versioning (CalSemVer) using ``YYYY.M.D`` for stable
+releases and ``YYYY.M.DaN`` for pre-releases, omitting leading zeroes in date
+components to guarantee compatibility with PEP 440 and SemVer 2.0.0.
 
-**[CICD-009]** Automated test workflows (``tests.yml``) shall generate Cobertura XML and coverage
-reports across matrix runners and upload them to Codecov (``codecov/codecov-action``) using
-repository secret ``CODECOV_TOKEN``, tagged with dedicated flag ``python`` and tracked via
-component ``python_code``.
+**[CICD-009]** Automated test workflows (``tests.yml``) shall generate Cobertura
+XML and coverage reports across matrix runners and upload them to Codecov
+(``codecov/codecov-action``) using repository secret ``CODECOV_TOKEN``, tagged
+with dedicated flag ``python`` and tracked via component ``python_code``.
 
-**[CICD-010]** PyPI and TestPyPI distribution workflows (``build_and_publish_to_pypi.yml`` and
-``build_and_publish_to_test_pypi.yml``) shall build multi-platform native SWIG binary wheels via
-``cibuildwheel`` across Linux (``x86_64``), Windows (``AMD64``), and macOS (``arm64``) for
-Python 3.11–3.14 alongside source distributions (``sdist``), pre-provisioning
-``third_party/purpleair_api`` and skipping existing distribution artifacts idempotently.
+**[CICD-010]** PyPI and TestPyPI distribution workflows
+(``build_and_publish_to_pypi.yml`` and ``build_and_publish_to_test_pypi.yml``)
+shall build multi-platform native SWIG binary wheels via ``cibuildwheel`` across
+Linux (``x86_64``), Windows (``AMD64``), and macOS (``arm64``) for Python
+3.11–3.14 alongside source distributions (``sdist``), pre-provisioning
+``third_party/purpleair_api`` and skipping existing distribution artifacts
+idempotently.
 
-**[CICD-011]** PyPI and TestPyPI distribution workflows shall decouple artifact building
-(``reusable_pypi_publish.yml`` with ``skip-publish: true``) from publishing, running a caller-side
-``publish`` job (``permissions: id-token: write``, ``contents: read``) that downloads
-``cibw-wheels-*`` and ``sdist`` artifacts and publishes via ``pypa/gh-action-pypi-publish``
-using OIDC Trusted Publishing.
+**[CICD-011]** PyPI and TestPyPI distribution workflows shall decouple artifact
+building (``reusable_pypi_publish.yml`` with ``skip-publish: true``) from
+publishing, running a caller-side ``publish`` job (``permissions: id-token:
+write``, ``contents: read``) that downloads ``cibw-wheels-*`` and ``sdist``
+artifacts and publishes via ``pypa/gh-action-pypi-publish`` using OIDC Trusted
+Publishing.
 
 C++17 core engine & ``purpleair_api`` base layer requirements
 -------------------------------------------------------------
 
-**[CPP-001]** The high-performance core telemetry engine, RFC-8259 JSON configuration parser and
-validator, bounded queue, storage sinks, and CLI dispatcher shall be implemented in portable
-**ISO C++17** under ``include/purpleair_data_logger/`` and ``src/``.
+**[CPP-001]** The high-performance core telemetry engine, RFC-8259 JSON
+configuration parser and validator, bounded queue, storage sinks, and CLI
+dispatcher shall be implemented in portable **ISO C++17** under
+``include/purpleair_data_logger/`` and ``src/``.
 
-**[CPP-002]** ``purpleair_data_logger`` shall integrate directly with the ``purpleair_api`` C++17
-base layer (``PurpleAirAPI::PurpleAirAPI``, ``PurpleAirAPI::PurpleAirReadAPI``,
-``PurpleAirAPI::PurpleAirWriteAPI``, ``PurpleAirAPI::PurpleAirLocalAPI``,
-``PurpleAirAPI::PurpleAirAPIHelpers``, and ``PurpleAirAPI::PurpleAirAPIError``) to execute live
-cloud single-sensor, multiple-sensor, sensor-history, group-sensor, and local-network HTTP/JSON
+**[CPP-002]** ``purpleair_data_logger`` shall integrate directly with the
+``purpleair_api`` C++17 base layer (``PurpleAirAPI::PurpleAirAPI``,
+``PurpleAirAPI::PurpleAirReadAPI``, ``PurpleAirAPI::PurpleAirWriteAPI``,
+``PurpleAirAPI::PurpleAirLocalAPI``, ``PurpleAirAPI::PurpleAirAPIHelpers``, and
+``PurpleAirAPI::PurpleAirAPIError``) to execute live cloud single-sensor,
+multiple-sensor, sensor-history, group-sensor, and local-network HTTP/JSON
 telemetry requests.
 
-**[CPP-003]** ``PurpleAirPoller`` shall parse ``purpleair_api`` JSON responses into normalized,
-typed ``Sample`` records preserving sensor index, field name (``oid``), value type, raw string
-payload, and typed scalar value (``Int64``, ``Float64``, ``Str``, or ``Null``), capturing transport
-or API exceptions as structured error ``Sample`` records without crashing polling worker threads.
+**[CPP-003]** ``PurpleAirPoller`` shall parse ``purpleair_api`` JSON responses
+into normalized, typed ``Sample`` records preserving sensor index, field name
+(``oid``), value type, raw string payload, and typed scalar value (``Int64``,
+``Float64``, ``Str``, or ``Null``), capturing transport or API exceptions as
+structured error ``Sample`` records without crashing polling worker threads.
 
-**[CPP-004]** ``StubPurpleAirPoller`` shall provide deterministic synthetic PurpleAir air-quality
-and environmental telemetry (including ``pm2.5_atm``, ``pm2.5_cf_1``, ``pm1.0_atm``, ``pm10.0_atm``,
-``temperature``, ``humidity``, ``pressure``, ``voc``, ``rssi``, and ``uptime``) when ``mode`` is set
-to ``"stub"`` for offline testing, demos, and CI validation.
+**[CPP-004]** ``StubPurpleAirPoller`` shall provide deterministic synthetic
+PurpleAir air-quality and environmental telemetry (including ``pm2.5_atm``,
+``pm2.5_cf_1``, ``pm1.0_atm``, ``pm10.0_atm``, ``temperature``, ``humidity``,
+``pressure``, ``voc``, ``rssi``, and ``uptime``) when ``mode`` is set to
+``"stub"`` for offline testing, demos, and CI validation.
 
-**[CPP-005]** ``DataLogger`` shall decouple multi-sensor polling worker threads from sink
-persistence using a thread-safe ``BoundedQueue<Batch>`` enforcing bounded memory under
-back-pressure and draining queued batches prior to shutdown.
+**[CPP-005]** ``DataLogger`` shall decouple multi-sensor polling worker threads
+from sink persistence using a thread-safe ``BoundedQueue<Batch>`` enforcing
+bounded memory under back-pressure and draining queued batches prior to
+shutdown.
 
-**[CPP-006]** The C++17 engine shall provide five native storage sinks: ``SqliteSink`` (embedded
-SQLite3 WAL mode with normalized ``series`` and ``samples`` tables), ``CsvSink`` (per-target
-RFC-4180 CSV), ``JsonlSink`` (per-target newline-delimited JSON), ``PsqlSink`` (PostgreSQL and
-optional TimescaleDB hypertables via ``libpq``), and ``PrometheusSink`` (embedded HTTP ``/metrics``
-endpoint supporting ephemeral port ``0`` binding).
+**[CPP-006]** The C++17 engine shall provide five native storage sinks:
+``SqliteSink`` (embedded SQLite3 WAL mode with normalized ``series`` and
+``samples`` tables), ``CsvSink`` (per-target RFC-4180 CSV), ``JsonlSink``
+(per-target newline-delimited JSON), ``PsqlSink`` (PostgreSQL and optional
+TimescaleDB hypertables via ``libpq``), and ``PrometheusSink`` (embedded HTTP
+``/metrics`` endpoint supporting ephemeral port ``0`` binding).
 
-**[CPP-007]** ``inspect_configured_sinks`` shall query recent stored telemetry rows across SQLite3,
-JSONL, and CSV sinks with optional sensor target and metric filters.
+**[CPP-007]** ``inspect_configured_sinks`` shall query recent stored telemetry
+rows across SQLite3, JSONL, and CSV sinks with optional sensor target and metric
+filters.
 
 Multi-language SWIG 4.x & self-contained packaging requirements
 ---------------------------------------------------------------
 
-**[SWIG-001]** Modular SWIG 4.x interface files in ``interface/`` (``purpleair_data_logger.i``,
-``exceptions.i``, ``datatypes.i``, ``config.i``, ``data_logger.i``) and
-``tools/generate_swig_bindings.py`` shall generate and package bindings exclusively for the 4
-supported target languages: ``python``, ``javascript`` (Node.js N-API), ``csharp`` (.NET 8+
-P/Invoke), and ``go`` (cgo).
+**[SWIG-001]** Modular SWIG 4.x interface files in ``interface/``
+(``purpleair_data_logger.i``, ``exceptions.i``, ``datatypes.i``, ``config.i``,
+``data_logger.i``) and ``tools/generate_swig_bindings.py`` shall generate and
+package bindings exclusively for the 4 supported target languages: ``python``,
+``javascript`` (Node.js N-API), ``csharp`` (.NET 8+ P/Invoke), and ``go`` (cgo).
 
-**[SWIG-002]** In Python bindings, blocking C++ operations (``run``, ``run_once``, ``stop``,
-``probe``, ``request_json``, ``set_json``, ``CliRunner::run``, ``CliRunner::execute``) shall release
-Python's GIL via ``%thread``.
+**[SWIG-002]** In Python bindings, blocking C++ operations (``run``,
+``run_once``, ``stop``, ``probe``, ``request_json``, ``set_json``,
+``CliRunner::run``, ``CliRunner::execute``) shall release Python's GIL via
+``%thread``.
 
-**[PKG-001]** ``tools/prepare_sqlite3_amalgamation.py`` shall provision a SHA-256-verified SQLite3 C
-amalgamation (``third_party/sqlite3/sqlite3.c`` and ``sqlite3.h``) compiled directly into the
-native library, and ``tools/prepare_purpleair_api_source.py`` shall locate or provision the
-``purpleair_api`` C++17 source tree (``third_party/purpleair_api`` or sibling checkout).
+**[PKG-001]** ``tools/prepare_sqlite3_amalgamation.py`` shall provision a
+SHA-256-verified SQLite3 C amalgamation (``third_party/sqlite3/sqlite3.c`` and
+``sqlite3.h``) compiled directly into the native library, and
+``tools/prepare_purpleair_api_source.py`` shall locate or provision the
+``purpleair_api`` C++17 source tree (``third_party/purpleair_api`` or sibling
+checkout).
 
-**[PKG-002]** ``tools/package_desktop_app.py`` shall package standalone desktop distributions named
-``PurpleAirDataLogger`` across Linux (``.deb``, ``.rpm``, ``.tar.gz``), macOS
-(``PurpleAirDataLogger.app``, ``PurpleAirDataLogger-macOS-<arch>.dmg``), and Windows
-(``PurpleAirDataLogger-Windows-x64.exe``, ``PurpleAirDataLogger-Windows-x64-Setup.exe``).
+**[PKG-002]** ``tools/package_desktop_app.py`` shall package standalone desktop
+distributions named ``PurpleAirDataLogger`` across Linux (``.deb``, ``.rpm``,
+``.tar.gz``), macOS (``PurpleAirDataLogger.app``,
+``PurpleAirDataLogger-macOS-<arch>.dmg``), and Windows
+(``PurpleAirDataLogger-Windows-x64.exe``,
+``PurpleAirDataLogger-Windows-x64-Setup.exe``).
 
-**[PKG-003]** ``purpleair_data_logger/shortcuts.py`` and the ``install-shortcuts`` CLI subcommand
-shall create user-level Desktop and Start Menu shortcuts (Windows ``.lnk`` targeting ``pythonw.exe``
-/ ``python.exe -m purpleair_data_logger.cli gui`` with bundled ``app_icon.ico`` and
-``%APPDATA%\PurpleAirDataLogger`` working directory, Linux ``.desktop`` entries, and macOS
-``.command`` launchers) so wheel-installed copies launch cleanly under Windows 11 Smart App Control
-without unsigned ``.exe`` shims.
+**[PKG-003]** ``purpleair_data_logger/shortcuts.py`` and the
+``install-shortcuts`` CLI subcommand shall create user-level Desktop and Start
+Menu shortcuts (Windows ``.lnk`` targeting ``pythonw.exe`` / ``python.exe -m
+purpleair_data_logger.cli gui`` with bundled ``app_icon.ico`` and
+``%APPDATA%\PurpleAirDataLogger`` working directory, Linux ``.desktop`` entries,
+and macOS ``.command`` launchers) so wheel-installed copies launch cleanly under
+Windows 11 Smart App Control without unsigned ``.exe`` shims.
 
 Unified CLI & cross-platform Studio GUI requirements
 ----------------------------------------------------
 
-**[UCLI-001]** The ``purpleair-data-logger`` CLI shall provide ``run``, ``validate``, ``probe``,
-``request``, ``set``, ``inspect``, ``init-config``, ``gui``, ``install-shortcuts``, ``schema``,
-``version``, and ``help`` subcommands with ``--json`` machine-readable output support, while
-preserving all existing ``python -m purpleair_data_logger.<ModuleName>`` entry points.
+**[UCLI-001]** The ``purpleair-data-logger`` CLI shall provide ``run``,
+``validate``, ``probe``, ``request``, ``set``, ``inspect``, ``init-config``,
+``gui``, ``install-shortcuts``, ``schema``, ``version``, and ``help``
+subcommands with ``--json`` machine-readable output support, while preserving
+all existing ``python -m purpleair_data_logger.<ModuleName>`` entry points.
 
-**[GUI-001]** Both Cross-Platform Graphical User Interfaces — Native Desktop Studio
-(``tkinter.ttk``) and Browser Web Studio (``http.server.ThreadingHTTPServer`` + HTML5/SVG) — shall
-act strictly as frontends driving the ``purpleair-data-logger`` CLI via ``CliSubprocessBridge``,
-featuring live telemetry charting, ad-hoc sensor diagnostics, sink data inspection, JSON
-configuration editing, a live CLI Command Audit Trail, ``LocaleManager`` internationalization
+**[GUI-001]** Both Cross-Platform Graphical User Interfaces — Native Desktop
+Studio (``tkinter.ttk``) and Browser Web Studio
+(``http.server.ThreadingHTTPServer`` + HTML5/SVG) — shall act strictly as
+frontends driving the ``purpleair-data-logger`` CLI via ``CliSubprocessBridge``,
+featuring live telemetry charting, ad-hoc sensor diagnostics, sink data
+inspection, JSON configuration editing, a live CLI Command Audit Trail,
+``LocaleManager`` internationalization
 (``purpleair_data_logger/gui/locale.json``), and custom branding icon assets.
 
 
