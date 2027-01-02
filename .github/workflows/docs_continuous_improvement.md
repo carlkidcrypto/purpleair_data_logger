@@ -21,7 +21,7 @@ safe-outputs:
     if-no-changes: "ignore"
     base-branch: main
 timeout-minutes: 15
-max-ai-credits: 25
+max-ai-credits: 50
 model: sonnet
 imports:
   - carlkidcrypto/shared-workflows/shared/safe-outputs-pr.md@f28e00b87100cb559f0d890f66eeca8c5e347b1c
