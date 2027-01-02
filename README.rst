@@ -198,6 +198,20 @@ Unified CLI (``purpleair-data-logger``)
    # Inspect recent samples stored in configured SQLite3 / CSV / JSONL sinks
    purpleair-data-logger inspect --config ./configs/example.json --limit 25 --json
 
+Additional subcommands and options supported by ``purpleair-data-logger``:
+
+* **Subcommands**: ``run``, ``validate``, ``probe``, ``request``, ``set`` (ad-hoc PurpleAir write operations), ``inspect``, ``init-config``, ``gui``, ``install-shortcuts``, ``schema`` (print the Draft 2020-12 JSON Schema), ``version``, and ``help``.
+* **Common options**:
+
+  * ``-c`` / ``--config <path>`` or ``--config-json <json>`` (alias: ``--config-string``) — Load JSON configuration from a file or inline JSON string.
+  * ``-d`` / ``--dut <name>`` (alias: ``--sensor``) — Target sensor name from the configuration.
+  * ``--once``, ``--cycles <N>`` (alias: ``--max-cycles``), ``--duration-ms <ms>`` — Control polling run termination.
+  * ``--op <operation>`` (alias: ``--operation``), ``--oid <field>`` (repeatable; alias: ``--field``), ``--max-repeaters <N>`` — Configure ``request`` queries (``get``, ``single``, ``multiple``, ``history``, ``local``).
+  * ``--type <i|s|d>`` and ``--value <val>`` — Value type and payload for ``set`` operations; ``--record`` persists ad-hoc request/set results to enabled sinks.
+  * ``--limit <N>`` and ``--metric <substr>`` — Limit and filter ``inspect`` output.
+  * ``--profile <name>`` (alias: ``--template``), ``-o`` / ``--output <path>``, ``--force`` — Control ``init-config`` template generation (``minimal``, ``demo``, ``enterprise``, ``local``).
+  * ``--json``, ``--version``, ``-h`` / ``--help`` — Emit machine-readable JSON output, print version, or show CLI help.
+
 Cross-Platform Desktop & Web Studio GUI (``purpleair-data-logger-gui``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
